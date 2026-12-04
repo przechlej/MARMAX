@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MARMAX – E2 u klientów</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<style>
+:root{--bg:#0b1220;--card:#151d2e;--line:#2a3550;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--mut:#94a3b8;--txt:#e2e8f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+body{padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px)}
+button{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+button:active{transform:scale(.98)}
+input{font:inherit;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 12px;width:100%;outline:none}
+input:focus{border-color:var(--blue)}
+.ek{display:none}.ek.on{display:block}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top h1{font-size:1.05rem;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{font-size:.8rem;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.sync.ok{border-color:var(--green);color:#6ee7b7}.sync.czeka{border-color:var(--amber);color:#fcd34d}.sync.blad{border-color:var(--red);color:#fca5a5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.mut{color:var(--mut);font-size:.85rem}
+.gps{font-size:.8rem;color:var(--mut);margin:8px 2px}
+.pkt{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.pkt .n{flex:1;min-width:0}.pkt .n b{display:block;font-size:1.02rem;overflow-wrap:anywhere}
+.pkt .n span{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+.saldo{text-align:center;min-width:56px}.saldo b{display:block;font-size:1.25rem;font-family:ui-monospace,Menlo,monospace}.saldo span{font-size:.65rem;color:var(--mut)}
+.nowyTag{color:#fcd34d;font-size:.72rem;font-weight:700}
+.big{width:100%;padding:17px;font-size:1.1rem;font-weight:800;border-radius:14px}
+.zap{background:var(--green);border-color:var(--green);color:#04150f}
+.nb{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.licz{display:flex;align-items:center;gap:8px;margin-top:8px}
+.licz button{width:58px;height:58px;font-size:1.6rem;font-weight:800;padding:0;flex:0 0 58px}
+.licz input{text-align:center;font-size:1.8rem;font-weight:800;height:58px;padding:4px}
+.szyb{display:flex;gap:6px;margin-top:8px}.szyb button{flex:1;padding:9px;font-weight:700;font-size:.9rem}
+.lbl{font-weight:800;font-size:.95rem}.lbl small{font-weight:400;color:var(--mut)}
+.duzeSaldo{font-size:2rem;font-weight:900;font-family:ui-monospace,Menlo,monospace}
+.pole{margin:10px 0}.pole .lbl{margin-bottom:5px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#064e3b;border:1px solid var(--green);color:#d1fae5;padding:14px;border-radius:14px;font-weight:700;display:none;z-index:9}
+.toast.zly{background:#450a0a;border-color:var(--red);color:#fee2e2}
+.wpis{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 2px}
+.wpis .n{flex:1;min-width:0}.wpis .n b{display:block}
+.link{background:none;border:none;color:#38bdf8;padding:8px 0;text-align:left}
+.ost{background:rgba(245,158,11,.12);border:1px solid var(--amber);color:#fde68a;border-radius:12px;padding:10px;font-size:.85rem;margin:8px 0}
+.kier{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.kier button.on{background:var(--blue);border-color:var(--blue);font-weight:800}
+.logo{text-align:center;margin:18px 0 6px}.logo img{width:84px;height:84px;border-radius:18px}
+</style>
+</head>
+<body>
+
+<!-- LOGOWANIE -->
+<div class="ek" id="ekLogin">
+  <div class="logo"><img src="ikona-192.png" alt=""></div>
+  <h2 style="text-align:center">E2 u klientów</h2>
+  <div class="mut" style="text-align:center">Wybierz siebie i wpisz PIN od kierownika.</div>
+  <div class="kier" id="lKier"><div class="mut">Pobieranie listy kierowców…</div></div>
+  <input type="password" inputmode="numeric" id="lPin" placeholder="PIN" autocomplete="off">
+  <div style="height:10px"></div>
+  <button class="big nb" id="lBtn" onclick="zaloguj()">ZALOGUJ</button>
+  <div class="mut" id="lInfo" style="margin-top:10px;text-align:center"></div>
+</div>
+
+<!-- PONOWNY PIN -->
+<div class="ek" id="ekPin">
+  <div class="logo"><img src="ikona-192.png" alt=""></div>
+  <h2 style="text-align:center" id="pKto"></h2>
+  <div class="mut" style="text-align:center;margin-bottom:12px">Wpisz PIN, żeby otworzyć aplikację.</div>
+  <input type="password" inputmode="numeric" id="pPin" placeholder="PIN" autocomplete="off">
+  <div style="height:10px"></div>
+  <button class="big nb" onclick="odblokuj()">OTWÓRZ</button>
+  <div class="mut" id="pInfo" style="margin-top:10px;text-align:center"></div>
+</div>
+
+<!-- LISTA PUNKTOW -->
+<div class="ek" id="ekLista">
+  <div class="top">
+    <h1 id="hKto"></h1>
+    <button class="sync" id="sBtn" onclick="sync(true)">…</button>
+  </div>
+  <input type="search" id="szukaj" placeholder="🔍 Szukaj punktu (nazwa, ulica, miasto)" oninput="rysujListe()" autocomplete="off">
+  <div class="row" style="margin-top:8px">
+    <button class="nb" onclick="nowyPunkt()">+ Nowy punkt</button>
+    <button id="bDzis" onclick="pokazDzis()">Dziś</button>
+  </div>
+  <div class="gps" id="gps"></div>
+  <div id="lista"></div>
+  <button class="link" style="margin-top:14px" onclick="wyloguj()">Wyloguj</button>
+</div>
+
+<!-- WIZYTA -->
+<div class="ek" id="ekWiz">
+  <button class="link" onclick="ekran('ekLista')">‹ Wróć do listy</button>
+  <h2 id="wNazwa"></h2>
+  <div class="mut" id="wAdres"></div>
+  <div class="box" style="display:flex;align-items:center;justify-content:space-between">
+    <div><div class="mut">Teraz u klienta</div><div class="duzeSaldo" id="wSaldo"></div></div>
+    <div style="text-align:right"><div class="mut">Po tej wizycie</div><div class="duzeSaldo" id="wPo" style="color:#fcd34d"></div></div>
+  </div>
+  <div class="box">
+    <div class="lbl">⬇ Zostawiłem u klienta <small>(pełne E2)</small></div>
+    <div class="licz"><button onclick="dodaj('z',-1)">−</button><input type="text" inputmode="numeric" id="wZ" oninput="przelicz()" onfocus="this.select()"><button onclick="dodaj('z',1)">+</button></div>
+    <div class="szyb"><button onclick="dodaj('z',5)">+5</button><button onclick="dodaj('z',10)">+10</button><button onclick="ustaw('z',0)">0</button></div>
+  </div>
+  <div class="box">
+    <div class="lbl">⬆ Odebrałem od klienta <small>(puste E2)</small></div>
+    <div class="licz"><button onclick="dodaj('o',-1)">−</button><input type="text" inputmode="numeric" id="wO" oninput="przelicz()" onfocus="this.select()"><button onclick="dodaj('o',1)">+</button></div>
+    <div class="szyb"><button onclick="dodaj('o',5)">+5</button><button onclick="dodaj('o',10)">+10</button><button onclick="ustaw('o',0)">0</button></div>
+  </div>
+  <input type="text" id="wUw" placeholder="Uwagi (nieobowiązkowe)" autocomplete="off">
+  <div id="wOstrz"></div>
+  <div style="height:10px"></div>
+  <button class="big zap" id="wZap" onclick="zapiszWizyte()">ZAPISZ</button>
+  <div class="row" style="margin-top:8px"><button id="wNaw" onclick="nawiguj()">🧭 Nawiguj</button><button id="wTel" onclick="zadzwon()">📞 Zadzwoń</button></div>
+</div>
+
+<!-- NOWY PUNKT -->
+<div class="ek" id="ekNowy">
+  <button class="link" onclick="ekran('ekLista')">‹ Wróć do listy</button>
+  <h2>Nowy punkt</h2>
+  <div class="gps" id="nGps"></div>
+  <div id="nDuble"></div>
+  <div class="pole"><div class="lbl">Nazwa klienta *</div><input type="text" id="nNazwa" placeholder="np. Lewiatan Pruszcz, Grunwaldzka" oninput="szukajDubli()" autocomplete="off"></div>
+  <div class="pole"><div class="lbl">Adres</div><input type="text" id="nAdres" placeholder="ulica, nr, miejscowość" autocomplete="off"></div>
+  <div class="pole"><div class="lbl">Telefon</div><input type="tel" id="nTel" placeholder="nieobowiązkowe" autocomplete="off"></div>
+  <div class="pole"><div class="lbl">Ile E2 jest już u klienta? <small>(przed tą wizytą)</small></div><input type="text" inputmode="numeric" id="nSaldo" placeholder="0" autocomplete="off"></div>
+  <button class="big zap" onclick="zapiszPunkt()">DODAJ PUNKT I WPISZ WIZYTĘ</button>
+</div>
+
+<!-- DZIS -->
+<div class="ek" id="ekDzis">
+  <button class="link" onclick="ekran('ekLista')">‹ Wróć do listy</button>
+  <h2>Moje wpisy – dziś</h2>
+  <div class="mut" id="dSuma"></div>
+  <div id="dLista" style="margin-top:8px"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var WERSJA = '1.0';
+var API = 'https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec';
+var BLOKADA_GODZ = 12;      // po tylu godzinach bez uzycia aplikacja pyta znowu o PIN
+var PROMIEN_DUBLI = 150;    // m - punkty blizej niz tyle pokazujemy jako "czy to ten?"
+
+/* ---------- pamiec telefonu ---------- */
+function wez(k, d) { try { var v = localStorage.getItem('e2_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function daj(k, v) { try { localStorage.setItem('e2_' + k, JSON.stringify(v)); } catch (e) { toast('Brak miejsca w pamięci telefonu!', true); } }
+var S = {
+  auth: wez('auth', null),                 // {kierowca, pin, akt}
+  punkty: wez('punkty', []),               // baza z serwera
+  scalone: wez('scalone', {}),             // stareId -> noweId
+  kol: wez('kol', { wizyty: [], nowePunkty: [] }), // do wyslania
+  moje: wez('moje', []),                   // moje wpisy (do ekranu "Dzis")
+  ostatnie: wez('ostatnie', []),           // ostatnio odwiedzane id
+  ostSync: wez('ostSync', 0),
+  pos: null, syncTrwa: false, blad: '', wiz: null, kierWyb: null
+};
+function zapiszStan() { daj('auth', S.auth); daj('punkty', S.punkty); daj('scalone', S.scalone); daj('kol', S.kol); daj('moje', S.moje); daj('ostatnie', S.ostatnie); daj('ostSync', S.ostSync); }
+function wyczyscWszystko() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('e2_') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  S.auth = null; S.punkty = []; S.scalone = {}; S.kol = { wizyty: [], nowePunkty: [] }; S.moje = []; S.ostatnie = []; S.ostSync = 0; }
+
+/* ---------- narzedzia ---------- */
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function N(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/Ł/g, 'L').replace(/\s+/g, ' ').trim(); }
+function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function liczba(v) { var n = parseInt(String(v || '').replace(/\D/g, ''), 10); return isFinite(n) ? Math.min(n, 9999) : 0; }
+function odl(a, b) {
+  if (!a || !b || a.lat == null || b.lat == null) return null;
+  var R = 6371000, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+  var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function odlTxt(m) { return m == null ? '' : m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' km'; }
+function godz(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function dzien(ts) { var d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+var tT = null;
+function toast(t, zly) { var e = $('toast'); e.textContent = t; e.className = 'toast' + (zly ? ' zly' : ''); e.style.display = 'block'; clearTimeout(tT); tT = setTimeout(function () { e.style.display = 'none'; }, zly ? 4500 : 2600); }
+function ekran(id) {
+  ['ekLogin', 'ekPin', 'ekLista', 'ekWiz', 'ekNowy', 'ekDzis'].forEach(function (e) { $(e).className = 'ek' + (e === id ? ' on' : ''); });
+  S.ekran = id; window.scrollTo(0, 0);
+  if (id === 'ekLista') rysujListe();
+}
+
+/* ---------- punkty: baza z serwera + moje niewyslane ---------- */
+function cel(id) { var n = 0; while (S.scalone[id] && n++ < 5) id = S.scalone[id]; return id; }
+function wszystkie() {
+  var znane = {}, out = S.punkty.slice();
+  out.forEach(function (p) { znane[p.id] = true; });
+  S.kol.nowePunkty.forEach(function (p) { if (!znane[p.id]) out.push({ id: p.id, nazwa: p.nazwa, adres: p.adres, tel: p.tel, lat: p.lat, lng: p.lng, saldo: p.saldoPocz, nowy: true }); });
+  return out;
+}
+function punkt(id) { id = cel(id); return wszystkie().filter(function (p) { return p.id === id; })[0] || null; }
+// saldo = z serwera + moje wpisy, ktore jeszcze nie doszly
+function saldo(id) {
+  id = cel(id);
+  var p = punkt(id), s = p ? (Number(p.saldo) || 0) : 0;
+  S.kol.wizyty.forEach(function (w) { if (cel(w.punkt) === id) s += w.zost - w.odeb; });
+  return s;
+}
+
+/* ---------- GPS ---------- */
+function startGps() {
+  if (!navigator.geolocation) { $('gps').textContent = '📍 Telefon nie podaje lokalizacji.'; return; }
+  navigator.geolocation.watchPosition(function (p) {
+    var nowa = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+    var stara = S.pos; S.pos = nowa;
+    if (S.ekran === 'ekLista' && (!stara || odl(stara, nowa) > 40 || !$('szukaj').value)) rysujListe();
+    if (S.ekran === 'ekNowy') { pokazGpsNowy(); szukajDubli(); }
+    else rysujGps();
+  }, function (e) {
+    S.pos = null; rysujGps();
+    if (e.code === 1) $('gps').textContent = '📍 Brak zgody na lokalizację – włącz ją w ustawieniach przeglądarki, żeby najbliższe punkty były na górze.';
+  }, { enableHighAccuracy: true, maximumAge: 20000, timeout: 30000 });
+}
+function rysujGps() {
+  if (!S.pos) { if (!/zgody/.test($('gps').textContent)) $('gps').textContent = '📍 Szukam lokalizacji…'; return; }
+  $('gps').textContent = '📍 Lokalizacja ±' + Math.round(S.pos.acc) + ' m – najbliższe punkty na górze';
+}
+
+/* ---------- lista ---------- */
+function rysujListe() {
+  if (!S.auth) return;
+  $('hKto').textContent = '🚚 ' + S.auth.kierowca;
+  rysujSync(); rysujGps();
+  var q = N($('szukaj').value), slowa = q ? q.split(' ') : [], l = wszystkie();
+  l.forEach(function (p) { p._d = S.pos && S.pos.acc < 1500 ? odl(S.pos, p) : null; });
+  if (slowa.length) l = l.filter(function (p) { var t = N(p.nazwa + ' ' + p.adres); return slowa.every(function (s) { return t.indexOf(s) >= 0; }); });
+  var ost = {}; S.ostatnie.forEach(function (id, i) { ost[id] = i + 1; });
+  l.sort(function (a, b) {
+    if (a._d != null && b._d != null) return a._d - b._d;
+    if (a._d != null) return -1; if (b._d != null) return 1;
+    if (!slowa.length && (ost[a.id] || ost[b.id])) return (ost[a.id] || 999) - (ost[b.id] || 999);
+    return N(a.nazwa) < N(b.nazwa) ? -1 : 1;
+  });
+  var ile = l.length; l = l.slice(0, 60);
+  $('lista').innerHTML = l.length ? l.map(function (p) {
+    var s = saldo(p.id);
+    return '<div class="pkt" onclick="otworz(\'' + esc(p.id) + '\')"><div class="n"><b>' + esc(p.nazwa) + '</b>' +
+      '<span>' + (p._d != null ? '📍 ' + odlTxt(p._d) + (p.adres ? ' · ' : '') : '') + esc(p.adres) + '</span>' +
+      (p.nowy ? '<span class="nowyTag">nowy – czeka na wysłanie</span>' : '') + '</div>' +
+      '<div class="saldo"><b style="color:' + (s > 0 ? '#fcd34d' : s < 0 ? '#fca5a5' : 'var(--mut)') + '">' + s + '</b><span>E2 u klienta</span></div></div>';
+  }).join('') + (ile > 60 ? '<div class="mut" style="text-align:center">…i ' + (ile - 60) + ' więcej – wpisz nazwę, żeby zawęzić</div>' : '')
+    : '<div class="mut" style="text-align:center;margin:30px 0">' + (slowa.length ? 'Nie znaleziono. Jeśli to nowy klient, dodaj go: „+ Nowy punkt”.' : 'Brak punktów. Dodaj pierwszego klienta: „+ Nowy punkt”.') + '</div>';
+  var dzis = dzien(Date.now()), n = S.moje.filter(function (m) { return dzien(m.ts) === dzis; }).length;
+  $('bDzis').textContent = 'Dziś (' + n + ')';
+}
+function rysujSync() {
+  var b = $('sBtn'), n = S.kol.wizyty.length + S.kol.nowePunkty.length;
+  if (S.syncTrwa) { b.className = 'sync czeka'; b.textContent = '⟳ wysyłam…'; return; }
+  if (n) { b.className = 'sync czeka'; b.textContent = '⏳ ' + n + ' czeka' + (navigator.onLine ? '' : ' · offline'); return; }
+  if (S.blad) { b.className = 'sync blad'; b.textContent = '⚠ ' + S.blad; return; }
+  b.className = 'sync ok'; b.textContent = '✓ wysłane' + (S.ostSync ? ' ' + godz(S.ostSync) : '');
+}
+
+/* ---------- wizyta ---------- */
+function otworz(id) {
+  var p = punkt(id); if (!p) return;
+  S.wiz = { id: p.id, potw0: false };
+  $('wNazwa').textContent = p.nazwa;
+  $('wAdres').textContent = [p.adres, p.tel].filter(Boolean).join(' · ') + (p.nowy ? ' · nowy punkt (czeka na wysłanie)' : '');
+  $('wZ').value = ''; $('wO').value = ''; $('wUw').value = '';
+  $('wNaw').style.display = p.lat != null ? '' : 'none'; $('wTel').style.display = p.tel ? '' : 'none';
+  $('wZap').textContent = 'ZAPISZ';
+  przelicz(); ekran('ekWiz');
+}
+function dodaj(k, d) { var e = $(k === 'z' ? 'wZ' : 'wO'); e.value = Math.max(0, liczba(e.value) + d) || ''; przelicz(); }
+function ustaw(k, v) { $(k === 'z' ? 'wZ' : 'wO').value = v || ''; przelicz(); }
+function przelicz() {
+  if (!S.wiz) return;
+  var s = saldo(S.wiz.id), z = liczba($('wZ').value), o = liczba($('wO').value), po = s + z - o;
+  $('wSaldo').textContent = s; $('wPo').textContent = po;
+  $('wOstrz').innerHTML = po < 0 ? '<div class="ost">Odbierasz więcej, niż według aplikacji jest u klienta (' + s + '). Jeśli tak faktycznie jest – zapisz, kierownik to sprawdzi.</div>' : '';
+  S.wiz.potw0 = false; $('wZap').textContent = 'ZAPISZ';
+}
+function zapiszWizyte() {
+  if (!S.wiz) return;
+  var z = liczba($('wZ').value), o = liczba($('wO').value);
+  if (!z && !o && !S.wiz.potw0) { S.wiz.potw0 = true; $('wZap').textContent = 'Nic nie wpisane – zapisać wizytę z zerami? Dotknij jeszcze raz'; return; }
+  var p = punkt(S.wiz.id), w = { id: uid(), punkt: p.id, zost: z, odeb: o, ts: Date.now(), uwagi: $('wUw').value.trim(),
+    lat: S.pos ? Math.round(S.pos.lat * 1e6) / 1e6 : null, lng: S.pos ? Math.round(S.pos.lng * 1e6) / 1e6 : null };
+  S.kol.wizyty.push(w);
+  S.moje.unshift({ id: w.id, punkt: p.id, nazwa: p.nazwa, zost: z, odeb: o, ts: w.ts, wyslane: false });
+  S.moje = S.moje.filter(function (m) { return Date.now() - m.ts < 3 * 86400000; }).slice(0, 300);
+  S.ostatnie = [p.id].concat(S.ostatnie.filter(function (x) { return x !== p.id; })).slice(0, 25);
+  zapiszStan();
+  toast('✓ Zapisano: ' + p.nazwa + ' – u klienta teraz ' + saldo(p.id) + ' E2');
+  S.wiz = null; $('szukaj').value = ''; ekran('ekLista');
+  sync();
+}
+function nawiguj() { var p = S.wiz && punkt(S.wiz.id); if (p && p.lat != null) window.open('https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng, '_blank'); }
+function zadzwon() { var p = S.wiz && punkt(S.wiz.id); if (p && p.tel) location.href = 'tel:' + p.tel.replace(/[^\d+]/g, ''); }
+
+/* ---------- nowy punkt ---------- */
+function nowyPunkt() {
+  ['nNazwa', 'nAdres', 'nTel', 'nSaldo'].forEach(function (i) { $(i).value = ''; });
+  var q = $('szukaj').value.trim(); if (q) $('nNazwa').value = q;
+  pokazGpsNowy(); szukajDubli(); ekran('ekNowy');
+}
+function pokazGpsNowy() {
+  $('nGps').innerHTML = S.pos ? '📍 Lokalizacja zapisze się sama (±' + Math.round(S.pos.acc) + ' m)' + (S.pos.acc > 100 ? ' – <b style="color:#fcd34d">słaba dokładność, najlepiej stań przy kliencie</b>' : '')
+    : '<span style="color:#fcd34d">📍 Brak lokalizacji – punkt doda się bez mapy. Włącz lokalizację, jeśli możesz.</span>';
+}
+function szukajDubli() {
+  var q = N($('nNazwa').value), l = wszystkie().map(function (p) { return { p: p, d: S.pos ? odl(S.pos, p) : null }; });
+  l = l.filter(function (x) { return (x.d != null && x.d <= PROMIEN_DUBLI) || (q.length >= 4 && N(x.p.nazwa).indexOf(q) >= 0); })
+    .sort(function (a, b) { return (a.d == null ? 9e9 : a.d) - (b.d == null ? 9e9 : b.d); }).slice(0, 5);
+  $('nDuble').innerHTML = l.length ? '<div class="ost"><b>Czy to któryś z tych punktów?</b> Jeśli tak – dotknij go zamiast dodawać nowy.</div>' + l.map(function (x) {
+    return '<div class="pkt" onclick="otworz(\'' + esc(x.p.id) + '\')"><div class="n"><b>' + esc(x.p.nazwa) + '</b><span>' + (x.d != null ? '📍 ' + odlTxt(x.d) + ' · ' : '') + esc(x.p.adres) + '</span></div><div class="saldo"><b>' + saldo(x.p.id) + '</b><span>E2</span></div></div>';
+  }).join('') : '';
+}
+function zapiszPunkt() {
+  var nazwa = $('nNazwa').value.replace(/\s+/g, ' ').trim();
+  if (nazwa.length < 3) { toast('Wpisz nazwę klienta.', true); $('nNazwa').focus(); return; }
+  var p = { id: 'P-' + uid().replace(/[^A-Za-z0-9]/g, '').slice(0, 16), nazwa: nazwa, adres: $('nAdres').value.replace(/\s+/g, ' ').trim(), tel: $('nTel').value.trim(),
+    lat: S.pos ? Math.round(S.pos.lat * 1e6) / 1e6 : null, lng: S.pos ? Math.round(S.pos.lng * 1e6) / 1e6 : null, saldoPocz: liczba($('nSaldo').value), ts: Date.now() };
+  S.kol.nowePunkty.push(p); zapiszStan();
+  toast('✓ Dodano punkt: ' + nazwa);
+  otworz(p.id);
+  sync();
+}
+
+/* ---------- dzis ---------- */
+function pokazDzis() { rysujDzis(); ekran('ekDzis'); }
+function rysujDzis() {
+  var dzis = dzien(Date.now()), l = S.moje.filter(function (m) { return dzien(m.ts) === dzis; }), czeka = {};
+  S.kol.wizyty.forEach(function (w) { czeka[w.id] = true; });
+  var z = 0, o = 0; l.forEach(function (m) { z += m.zost; o += m.odeb; });
+  $('dSuma').textContent = l.length + ' wizyt · zostawione ' + z + ' E2 · odebrane ' + o + ' E2';
+  $('dLista').innerHTML = l.length ? l.map(function (m) {
+    var cz = czeka[m.id];
+    return '<div class="wpis"><div class="n"><b>' + esc(m.nazwa) + '</b><span class="mut">' + godz(m.ts) + ' · zostawił ' + m.zost + ' · odebrał ' + m.odeb + '</span></div>' +
+      (cz ? '<button onclick="usunWpis(\'' + m.id + '\', this)" style="padding:8px 10px;font-size:.8rem;color:#fca5a5">⏳ Usuń</button>' : '<span style="color:#6ee7b7">✓</span>') + '</div>';
+  }).join('') + '<div class="mut" style="margin-top:10px">⏳ = jeszcze nie wysłane, można usunąć pomyłkę. Wysłane poprawia kierownik.</div>' : '<div class="mut">Dziś jeszcze nic.</div>';
+}
+function usunWpis(id, b) {
+  if (!b.dataset.p) { b.dataset.p = 1; b.textContent = 'Na pewno?'; return; }
+  if (!S.kol.wizyty.some(function (w) { return w.id === id; })) { toast('Ten wpis już doszedł do biura – poprawi go kierownik.', true); rysujDzis(); return; }
+  S.kol.wizyty = S.kol.wizyty.filter(function (w) { return w.id !== id; });
+  S.moje = S.moje.filter(function (m) { return m.id !== id; });
+  zapiszStan(); rysujDzis(); toast('Usunięto wpis.');
+}
+
+/* ---------- serwer ---------- */
+function post(dane, ms) {
+  return new Promise(function (ok, zle) {
+    var t = setTimeout(function () { zle(new Error('czas')); }, ms || 25000);
+    fetch(API, { method: 'POST', body: JSON.stringify(dane), redirect: 'follow' }) // bez naglowkow = bez zapytania CORS "preflight"
+      .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); ok(j); })
+      .catch(function (e) { clearTimeout(t); zle(e); });
+  });
+}
+function sync(reczny) {
+  if (S.syncTrwa || !S.auth) return;
+  if (!navigator.onLine) { S.blad = ''; rysujSync(); if (reczny) toast('Brak internetu – wpisy są bezpieczne w telefonie, wyślą się same.', true); return; }
+  S.syncTrwa = true; rysujSync();
+  var wiz = S.kol.wizyty.slice(0, 200), nowe = S.kol.nowePunkty.slice();
+  post({ akcja: 'sync', kierowca: S.auth.kierowca, pin: S.auth.pin, wersja: WERSJA, wizyty: wiz, nowePunkty: nowe }).then(function (j) {
+    if (j.status === 'ZABLOKOWANY') { wyczyscWszystko(); pokazLogin(j.message || 'Konto zablokowane.'); return; }
+    if (j.status !== 'OK') {
+      S.blad = j.message || 'błąd serwera';
+      if (/PIN/.test(S.blad) && !S.kol.wizyty.length && !S.kol.nowePunkty.length) { var k = S.auth.kierowca; S.auth = null; zapiszStan(); pokazLogin('PIN się zmienił – zaloguj się jeszcze raz.', k); }
+      return;
+    }
+    var przyj = {}; (j.przyjete || []).forEach(function (id) { przyj[id] = true; });
+    S.kol.wizyty = S.kol.wizyty.filter(function (w) { return !przyj[w.id]; });
+    S.moje.forEach(function (m) { if (przyj[m.id]) m.wyslane = true; });
+    var sa = {}; (j.punkty || []).forEach(function (p) { sa[p.id] = true; });
+    S.scalone = j.scalone || {};
+    S.kol.nowePunkty = S.kol.nowePunkty.filter(function (p) { return !sa[p.id] && !S.scalone[p.id]; });
+    S.punkty = j.punkty || []; S.ostSync = Date.now(); S.blad = '';
+    zapiszStan();
+    if (S.kol.wizyty.length && wiz.length === 200) setTimeout(sync, 500); // duza zaleglosc - wysylamy dalej
+  }).catch(function () { S.blad = navigator.onLine ? 'słaby zasięg' : ''; })
+    .then(function () {
+      S.syncTrwa = false; rysujSync();
+      if (S.ekran === 'ekLista' && document.activeElement !== $('szukaj')) rysujListe();
+      if (S.ekran === 'ekDzis') rysujDzis();
+    });
+}
+
+/* ---------- logowanie ---------- */
+function pokazLogin(info, kto) {
+  ekran('ekLogin'); $('lInfo').textContent = info || ''; $('lPin').value = ''; S.kierWyb = kto || null;
+  $('lKier').innerHTML = '<div class="mut">Pobieranie listy kierowców…</div>';
+  post({ akcja: 'lista' }, 20000).then(function (j) {
+    var l = j.kierowcy || [];
+    $('lKier').innerHTML = l.length ? l.map(function (n) { return '<button data-k="' + esc(n) + '" class="' + (n === S.kierWyb ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('')
+      : '<div class="mut">Żaden kierowca nie ma jeszcze PIN-u. Kierownik ustawia go w arkuszu „Kierowcy_Aplikacja”.</div>';
+  }).catch(function () { $('lKier').innerHTML = '<div class="mut">Do pierwszego logowania potrzebny jest internet. <button class="link" onclick="pokazLogin()">Spróbuj jeszcze raz</button></div>'; });
+}
+$('lKier').onclick = function (e) {
+  var b = e.target.closest('button[data-k]'); if (!b) return;
+  S.kierWyb = b.getAttribute('data-k');
+  [].forEach.call($('lKier').querySelectorAll('button'), function (x) { x.className = x === b ? 'on' : ''; });
+  $('lPin').focus();
+};
+function zaloguj() {
+  var pin = $('lPin').value.trim();
+  if (!S.kierWyb) { $('lInfo').textContent = 'Wybierz siebie z listy.'; return; }
+  if (!pin) { $('lInfo').textContent = 'Wpisz PIN.'; return; }
+  var stary = wez('auth', null);
+  if ((S.kol.wizyty.length || S.kol.nowePunkty.length) && stary && stary.kierowca !== S.kierWyb) {
+    $('lInfo').textContent = 'Na tym telefonie są niewysłane wpisy kierowcy ' + stary.kierowca + '. Niech on zaloguje się przy zasięgu.'; return;
+  }
+  $('lBtn').disabled = true; $('lInfo').textContent = 'Sprawdzam…';
+  post({ akcja: 'sync', kierowca: S.kierWyb, pin: pin, wersja: WERSJA, wizyty: [], nowePunkty: [] }, 30000).then(function (j) {
+    if (j.status !== 'OK') { $('lInfo').textContent = j.message || 'Nie udało się.'; return; }
+    S.auth = { kierowca: j.kierowca, pin: pin, akt: Date.now() };
+    S.punkty = j.punkty || []; S.scalone = j.scalone || {}; S.ostSync = Date.now(); S.blad = '';
+    zapiszStan(); start();
+  }).catch(function () { $('lInfo').textContent = 'Brak połączenia z serwerem. Do logowania potrzebny jest internet.'; })
+    .then(function () { $('lBtn').disabled = false; });
+}
+function odblokuj() {
+  if ($('pPin').value.trim() !== S.auth.pin) { $('pInfo').textContent = 'Błędny PIN.'; $('pPin').value = ''; return; }
+  S.auth.akt = Date.now(); zapiszStan(); start();
+}
+function wyloguj() {
+  if (S.kol.wizyty.length || S.kol.nowePunkty.length) { toast('Najpierw muszą się wysłać wpisy (' + (S.kol.wizyty.length + S.kol.nowePunkty.length) + '). Złap zasięg i spróbuj znowu.', true); sync(true); return; }
+  wyczyscWszystko(); pokazLogin('Wylogowano.');
+}
+function zablokowana() { return S.auth && Date.now() - (S.auth.akt || 0) > BLOKADA_GODZ * 3600000; }
+function aktywnosc() { if (S.auth && !zablokowana() && S.ekran !== 'ekPin') { S.auth.akt = Date.now(); daj('auth', S.auth); } }
+
+/* ---------- start ---------- */
+var gpsStart = false;
+function start() {
+  if (!S.auth) { pokazLogin(); return; }
+  if (zablokowana()) { $('pKto').textContent = S.auth.kierowca; $('pPin').value = ''; $('pInfo').textContent = ''; ekran('ekPin'); return; }
+  ekran('ekLista');
+  if (!gpsStart) { gpsStart = true; startGps(); }
+  sync();
+}
+document.addEventListener('click', aktywnosc, true);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { if (zablokowana()) start(); else sync(); } });
+window.addEventListener('online', function () { sync(); });
+window.addEventListener('offline', rysujSync);
+setInterval(function () { if (document.visibilityState === 'visible') sync(); }, 60000);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
+start();
+</script>
+</body>
+</html>
