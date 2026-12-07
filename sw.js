@@ -1,8 +1,8 @@
 // Service worker: aplikacja otwiera sie bez internetu.
 // Strona: najpierw siec (zeby nowa wersja doszla od razu), bez sieci - kopia z telefonu.
 // Dane (punkty, wpisy) sa w pamieci telefonu, a nie tutaj; zapytania do serwera nie sa tu przechwytywane.
-var WERSJA = 'e2-v2.0';
-var PLIKI = ['./', './index.html', './manifest.json', './ikona-192.png', './ikona-512.png', './ikona-180.png', './magazyn.html'];
+var WERSJA = 'e2-v2.1b';
+var PLIKI = ['./', './index.html', './manifest.json', './ikona-192.png', './ikona-512.png', './ikona-180.png', './magazyn.html', './panel.html'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(WERSJA).then(function (c) { return c.addAll(PLIKI); }).then(function () { return self.skipWaiting(); }));

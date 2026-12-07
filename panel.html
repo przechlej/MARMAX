@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>MARMAX – Panel kierownika</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<style>
+:root{--bg:#0b1220;--card:#151d2e;--line:#2a3550;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--mut:#94a3b8;--txt:#e2e8f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+body{padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 40px)}
+button{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+button:active{transform:scale(.98)}
+input,select,textarea{font:inherit;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top h1{font-size:1.1rem;margin:0;flex:1}
+.link{background:none;border:none;color:#38bdf8;padding:8px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs button.on{background:var(--blue);border-color:var(--blue);font-weight:800}
+.mut{color:var(--mut);font-size:.85rem}
+.karta{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:left}
+.karta .n{flex:1;min-width:0}.karta .n b{display:block;overflow-wrap:anywhere}
+.karta .n span{display:block;color:var(--mut);font-size:.8rem;margin-top:3px}
+.tag{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px;margin:2px 3px 0 0;border:1px solid var(--line)}
+.karta .n span.tag{display:inline-block;margin-top:4px}
+.karta .n span b{display:inline}
+.t-k{border-color:#38bdf8;color:#7dd3fc}.t-m{border-color:var(--amber);color:#fcd34d}.t-kier{border-color:#a78bfa;color:#c4b5fd}
+.t-czeka{background:rgba(245,158,11,.2);border-color:var(--amber);color:#fde68a}.t-blok{background:rgba(239,68,68,.2);border-color:var(--red);color:#fecaca}
+.t-off{color:var(--mut)}.t-ok{border-color:var(--green);color:#6ee7b7}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.uwaga{background:rgba(245,158,11,.12);border:1px solid var(--amber);border-radius:14px;padding:12px;margin:8px 0}
+.kod{background:rgba(16,185,129,.12);border:1px solid var(--green);border-radius:14px;padding:14px;margin:10px 0;text-align:center}
+.kod b{display:block;font-size:2rem;letter-spacing:3px;font-family:ui-monospace,Menlo,monospace;margin:6px 0}
+.lbl{font-weight:800;font-size:.9rem;margin:12px 0 5px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{flex:1;min-width:100px;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px}
+.chk input{width:22px;height:22px;flex:0 0 22px}
+.zielony{background:var(--green);border-color:var(--green);color:#04150f;font-weight:800}
+.niebieski{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.czerwony{color:#fca5a5;border-color:rgba(239,68,68,.6)}
+.szer{width:100%;margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 12px 30px}
+.modal.on{display:block}
+.mc{background:#0f172a;border:1px solid var(--line);border-radius:18px;padding:16px;max-width:560px;margin:0 auto}
+.mc h3{margin:0 0 4px;overflow-wrap:anywhere}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#064e3b;border:1px solid var(--green);color:#d1fae5;padding:14px;border-radius:14px;font-weight:700;display:none;z-index:99}
+.toast.zly{background:#450a0a;border-color:var(--red);color:#fee2e2}
+.dubel{background:var(--card);border:1px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:8px}
+.dubel .p{font-size:.9rem;margin:4px 0}
+.licz{font-family:ui-monospace,Menlo,monospace;font-weight:800;min-width:42px;text-align:right}
+.upper{text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="link" onclick="location.href='./?menu=1'">‹ Menu</button>
+  <h1>⚙️ Panel kierownika</h1>
+  <button onclick="laduj(true)" title="Odśwież">↻</button>
+</div>
+<div class="tabs">
+  <button id="tKonta" onclick="zakladka('konta')">👤 Konta</button>
+  <button id="tPunkty" onclick="zakladka('punkty')">🏪 Punkty</button>
+  <button id="tTowary" onclick="zakladka('towary')">📦 Towary</button>
+</div>
+<div id="tresc"><div class="mut">Pobieranie…</div></div>
+
+<div class="modal" id="modal"><div class="mc" id="mc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
+var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
+var SESJA = null;
+try { SESJA = JSON.parse(localStorage.getItem('e2_auth') || 'null'); } catch (e) {}
+if (!SESJA || !SESJA.kierowca || !SESJA.role || !SESJA.role.kier) location.replace('./');
+var P = { tab: 'konta', konta: null, kierowcy: [], punkty: null, duble: [], towary: null, aliasy: [], dost: '', szukaj: '', potw: '' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function toast(t, ok) { var e = $('toast'); e.textContent = t; e.className = 'toast' + (ok === false ? ' zly' : ''); e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, ok === false ? 5000 : 3000); }
+function kiedy(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function kodLadny(k) { return k ? k.slice(0, 4) + '-' + k.slice(4) : ''; }
+function api(f, a) {
+  return fetch(SB_URL + '/rest/v1/rpc/api', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ f: f, a: a === undefined ? [] : [a], kto: SESJA.kierowca, pin: SESJA.pin }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.auth) { alert('Sesja wygasła – zaloguj się ponownie.'); location.replace('./'); throw new Error('auth'); }
+      return j;
+    });
+}
+function zmien(f, a, poOk) {
+  return api(f, a).then(function (j) {
+    if (!j || j.status !== 'OK') { toast((j && j.message) || 'Nie udało się.', false); return null; }
+    if (poOk) poOk(j);
+    return j;
+  }).catch(function (e) { if (e.message !== 'auth') toast('Brak połączenia z serwerem.', false); });
+}
+function okno(html) { $('mc').innerHTML = html; $('modal').className = 'modal on'; P.potw = ''; }
+function zamknij() { $('modal').className = 'modal'; }
+$('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') zamknij(); });
+// przycisk "na pewno?": pierwsze dotkniecie pyta, drugie wykonuje
+function potwierdz(btn, klucz, tekst) {
+  if (P.potw === klucz) { P.potw = ''; return true; }
+  P.potw = klucz; btn.dataset.org = btn.dataset.org || btn.textContent; btn.textContent = tekst || 'Na pewno? Dotknij jeszcze raz';
+  setTimeout(function () { if (P.potw === klucz) { P.potw = ''; btn.textContent = btn.dataset.org; } }, 4000);
+  return false;
+}
+
+function zakladka(t) {
+  P.tab = t;
+  ['konta', 'punkty', 'towary'].forEach(function (x) { $('t' + x.charAt(0).toUpperCase() + x.slice(1)).className = x === t ? 'on' : ''; });
+  rysuj(); laduj(false);
+}
+function laduj(sila) {
+  var f = { konta: 'panelKonta', punkty: 'panelPunkty', towary: 'panelTowary' }[P.tab], t = P.tab;
+  if (!sila && P[t]) return;
+  api(f).then(function (j) {
+    if (!j || j.status !== 'OK') { $('tresc').innerHTML = '<div class="uwaga">' + esc((j && j.message) || 'Nie udało się pobrać.') + '</div>'; return; }
+    if (t === 'konta') { P.konta = j.konta; P.kierowcy = j.kierowcy; }
+    if (t === 'punkty') { P.punkty = j.punkty; P.duble = j.duble; }
+    if (t === 'towary') { P.towary = j.towary; P.aliasy = j.aliasy; }
+    if (P.tab === t) rysuj();
+  }).catch(function (e) { if (e.message !== 'auth') $('tresc').innerHTML = '<div class="uwaga">Brak połączenia z serwerem.</div>'; });
+}
+function rysuj() {
+  if (!P[P.tab]) { $('tresc').innerHTML = '<div class="mut">Pobieranie…</div>'; return; }
+  ({ konta: rysujKonta, punkty: rysujPunkty, towary: rysujTowary })[P.tab]();
+}
+
+/* ================= KONTA ================= */
+function stanKonta(o) {
+  if (!o.akt) return '<span class="tag t-off">nieaktywne</span>';
+  if (o.blok) return '<span class="tag t-blok">zablokowane</span>';
+  if (o.pin && !o.z) return '<span class="tag t-czeka">czeka na zatwierdzenie</span>';
+  if (!o.pin) return '<span class="tag t-off">' + (o.kier && o.kod ? 'czeka na pierwsze logowanie (kod)' : 'bez PIN-u – ustawi przy logowaniu') + '</span>';
+  return '<span class="tag t-ok">aktywne</span>';
+}
+function roleTagi(o) {
+  return (o.kier ? '<span class="tag t-kier">kierownik</span>' : '') + (o.m ? '<span class="tag t-m">magazyn</span>' : '') + (o.k ? '<span class="tag t-k">kierowca</span>' : '');
+}
+function rysujKonta() {
+  var czeka = P.konta.filter(function (o) { return o.akt && o.pin && !o.z && !o.blok; }), h = '';
+  if (czeka.length) {
+    h += '<div class="uwaga"><b>Czekają na zatwierdzenie: ' + czeka.length + '</b><div class="mut" style="margin:4px 0 8px">Zatwierdź tylko, jeśli wiesz, że to ta osoba ustawiła PIN.</div>' +
+      czeka.map(function (o) {
+        return '<div class="row" style="align-items:center;margin-top:6px"><div><b>' + esc(o.n) + '</b><br><span class="mut">PIN ustawiony ' + esc(kiedy(o.rej)) + '</span></div>' +
+          '<button class="zielony" style="flex:0 0 auto" onclick="kontoAkcja(' + o.id + ',\'zatwierdz\')">✓ Zatwierdź</button></div>';
+      }).join('') + '</div>';
+  }
+  h += '<button class="niebieski szer" style="margin-bottom:10px" onclick="kontoNowe()">＋ Dodaj osobę</button>';
+  h += P.konta.map(function (o) {
+    return '<button class="karta" onclick="kontoOkno(' + o.id + ')"><div class="n"><b>' + esc(o.n) + '</b><span>' + roleTagi(o) + stanKonta(o) + '</span>' +
+      (o.ost ? '<span>ostatnio w aplikacji kierowcy: ' + esc(kiedy(o.ost)) + '</span>' : '') +
+      (o.k && !o.pod ? '<span style="color:#fcd34d">⚠ nie powiązany z kierowcą w magazynie</span>' : '') + '</div><span class="mut">›</span></button>';
+  }).join('');
+  $('tresc').innerHTML = h;
+}
+function kontoAkcja(id, akcja, extra) {
+  var a = Object.assign({ id: id, akcja: akcja }, extra || {}), kto = nazwaKonta(id) || a.nazwa;
+  zmien('kontoZmien', a, function (j) {
+    P.konta = null; laduj(true);
+    if (j.kod) pokazKod(kto, j.kod);
+    else { zamknij(); toast(j.message || 'Zapisano.'); }
+  });
+}
+function nazwaKonta(id) { var o = (P.konta || []).filter(function (x) { return x.id === id; })[0]; return o ? o.n : ''; }
+function pokazKod(kto, kod) {
+  okno('<h3>Jednorazowy kod</h3><div class="kod">dla <b style="font-size:1rem;letter-spacing:0">' + esc(String(kto || '').toUpperCase()) + '</b><b>' + esc(kodLadny(kod)) + '</b>' +
+    '<div class="mut">Przekaż go osobiście. Przy pierwszym logowaniu ta osoba ustawi PIN i wpisze kod. Kod działa tylko raz i nie da się go tu pokazać drugi raz.</div></div>' +
+    '<button class="niebieski szer" onclick="zamknij()">Zapisałem / przekazałem</button>');
+}
+function kontoOkno(id) {
+  var o = P.konta.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+  var ja = o.n === SESJA.kierowca.toUpperCase();
+  var kier = '<option value="">— brak —</option>' + P.kierowcy.map(function (k) {
+    return '<option value="' + k.id + '"' + (k.id === o.pod ? ' selected' : '') + '>' + esc(k.n) + (k.akt ? '' : ' (nieaktywny)') + '</option>';
+  }).join('');
+  okno('<h3>' + esc(o.n) + '</h3><div>' + roleTagi(o) + stanKonta(o) + '</div>' +
+    (o.nieud ? '<div class="mut" style="margin-top:6px">Błędne PIN-y z rzędu: ' + o.nieud + (o.blokDo && new Date(o.blokDo) > new Date() ? ' · zablokowane do ' + esc(kiedy(o.blokDo)) : '') + '</div>' : '') +
+    (o.pin && !o.z && o.akt ? '<button class="zielony szer" onclick="kontoAkcja(' + id + ',\'zatwierdz\')">✓ Zatwierdź konto</button>' : '') +
+    '<div class="lbl">Co ta osoba może robić</div><div class="chk">' +
+    '<label><input type="checkbox" id="rK"' + (o.k ? ' checked' : '') + '> Kierowca</label>' +
+    '<label><input type="checkbox" id="rM"' + (o.m ? ' checked' : '') + '> Magazyn</label>' +
+    '<label><input type="checkbox" id="rKier"' + (o.kier ? ' checked' : '') + (ja ? ' disabled' : '') + '> Kierownik</label></div>' +
+    '<div class="mut" style="margin-top:4px">Kierownik widzi wszystko, także ceny zakupu.</div>' +
+    '<button class="szer" onclick="kontoRole(' + id + ')">Zapisz role</button>' +
+    '<div class="lbl">Kierowca w magazynie (saldo pojemników)</div><select id="kPod">' + kier + '</select>' +
+    '<button class="szer" onclick="kontoAkcja(' + id + ',\'podmiot\',{podmiot:$(\'kPod\').value})">Zapisz powiązanie</button>' +
+    '<div class="lbl">Imię i nazwisko</div><input id="kNazwa" class="upper" value="' + esc(o.n) + '" autocomplete="off">' +
+    '<button class="szer" onclick="kontoAkcja(' + id + ',\'nazwa\',{nazwa:$(\'kNazwa\').value})">Zmień nazwę</button>' +
+    (ja ? '' : '<div class="lbl">Bezpieczeństwo</div>' +
+      (o.pin ? '<button class="szer czerwony" onclick="if(potwierdz(this,\'pin' + id + '\',\'Skasować PIN? Dotknij jeszcze raz\'))kontoAkcja(' + id + ',\'resetPin\')">🔑 Skasuj PIN (zapomniał)</button>' : '') +
+      (o.blok || o.nieud ? '<button class="szer" onclick="kontoAkcja(' + id + ',\'odblokuj\')">🔓 Odblokuj</button>' : '') +
+      (!o.blok ? '<button class="szer czerwony" onclick="if(potwierdz(this,\'blok' + id + '\'))kontoAkcja(' + id + ',\'zablokuj\')">⛔ Zablokuj konto</button>' : '') +
+      (o.akt ? '<button class="szer czerwony" onclick="if(potwierdz(this,\'dez' + id + '\'))kontoAkcja(' + id + ',\'dezaktywuj\')">Usuń z listy (nie pracuje już)</button>'
+        : '<button class="szer" onclick="kontoAkcja(' + id + ',\'aktywuj\')">Przywróć na listę</button>')) +
+    '<button class="szer" onclick="zamknij()">✖ Zamknij</button>');
+}
+function kontoRole(id) {
+  var r = { k: $('rK').checked, m: $('rM').checked, kier: $('rKier').checked };
+  kontoAkcja(id, 'role', r);
+}
+function kontoNowe() {
+  okno('<h3>Dodaj osobę</h3><div class="mut">Osoba pojawi się na liście logowania i sama ustawi swój PIN. Nie trzeba jej potem zatwierdzać.</div>' +
+    '<div class="lbl">Imię i nazwisko</div><input id="nNazwa" class="upper" autocomplete="off" placeholder="np. JAN KOWALSKI">' +
+    '<div class="lbl">Role</div><div class="chk"><label><input type="checkbox" id="nK"> Kierowca</label><label><input type="checkbox" id="nM"> Magazyn</label>' +
+    '<label><input type="checkbox" id="nKier"> Kierownik</label></div>' +
+    '<button class="niebieski szer" onclick="kontoAkcja(null,\'dodaj\',{nazwa:$(\'nNazwa\').value,k:$(\'nK\').checked,m:$(\'nM\').checked,kier:$(\'nKier\').checked})">Dodaj</button>' +
+    '<button class="szer" onclick="zamknij()">✖ Anuluj</button>');
+}
+
+/* ================= PUNKTY ================= */
+function pkt(id) { return P.punkty.filter(function (p) { return p.id === id; })[0]; }
+function pktOpis(p) {
+  return esc(p.a || 'bez adresu') + ' · saldo <b>' + p.s + '</b> · wizyt: ' + p.wiz + (p.ost ? ' · ost. ' + esc(kiedy(p.ost)) + (p.ostK ? ' (' + esc(p.ostK) + ')' : '') : '');
+}
+function rysujPunkty() {
+  var h = '', akt = P.punkty.filter(function (p) { return p.st === 'AKTYWNY'; });
+  h += '<div class="mut" style="margin-bottom:8px">Aktywnych punktów: ' + akt.length + ' · nieaktywnych: ' + P.punkty.filter(function (p) { return p.st === 'NIEAKTYWNY'; }).length +
+    ' · połączonych: ' + P.punkty.filter(function (p) { return p.st === 'SCALONY'; }).length + '</div>';
+  if (P.duble.length) {
+    h += '<div class="uwaga"><b>Możliwe duble: ' + P.duble.length + '</b><div class="mut">Ta sama nazwa albo bliżej niż 150 m. Wybierz punkt, który ma zostać – drugi się do niego dołączy (saldo i wizyty też).</div></div>';
+    h += P.duble.map(function (d, i) {
+      var a = pkt(d.a), b = pkt(d.b); if (!a || !b) return '';
+      return '<div class="dubel"><div class="mut">' + (d.m ? 'odległość ' + d.m + ' m' : 'ta sama nazwa') + '</div>' +
+        '<div class="p"><b>A: ' + esc(a.n) + '</b><br><span class="mut">' + pktOpis(a) + '</span></div>' +
+        '<div class="p"><b>B: ' + esc(b.n) + '</b><br><span class="mut">' + pktOpis(b) + '</span></div>' +
+        '<div class="row" style="margin-top:6px"><button onclick="if(potwierdz(this,\'d' + i + 'a\'))scal(\'' + esc(b.id) + '\',\'' + esc(a.id) + '\')">Zostaw A</button>' +
+        '<button onclick="if(potwierdz(this,\'d' + i + 'b\'))scal(\'' + esc(a.id) + '\',\'' + esc(b.id) + '\')">Zostaw B</button></div>' +
+        '<div class="mut" style="margin-top:6px">To nie dubel? Zmień nazwę jednego z nich – zniknie z tej listy.</div></div>';
+    }).join('');
+  }
+  h += '<input type="search" id="pSzukaj" placeholder="🔍 Szukaj punktu" value="' + esc(P.szukaj) + '" oninput="P.szukaj=this.value;rysujListePkt()" style="margin:8px 0">';
+  h += '<div id="pLista"></div>';
+  $('tresc').innerHTML = h;
+  rysujListePkt();
+}
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); }
+function rysujListePkt() {
+  var q = norm(P.szukaj), l = P.punkty.filter(function (p) { return p.st !== 'SCALONY' && (!q || norm(p.n + ' ' + p.a).indexOf(q) >= 0); });
+  $('pLista').innerHTML = l.slice(0, 150).map(function (p) {
+    return '<button class="karta" onclick="pktOkno(\'' + esc(p.id) + '\')"><div class="n"><b>' + esc(p.n) + '</b><span>' + pktOpis(p) + '</span>' +
+      (p.st !== 'AKTYWNY' ? '<span><span class="tag t-off">nieaktywny</span></span>' : '') + '<span>dodał: ' + esc(p.dodal || '') + (p.dodano ? ', ' + esc(kiedy(p.dodano)) : '') + '</span></div><span class="mut">›</span></button>';
+  }).join('') + (l.length > 150 ? '<div class="mut">… i ' + (l.length - 150) + ' więcej – zawęź wyszukiwanie.</div>' : '') + (!l.length ? '<div class="mut">Brak punktów.</div>' : '');
+}
+function scal(z, doId) {
+  zmien('punktZmien', { id: z, akcja: 'scal', do: doId }, function (j) { zamknij(); toast(j.message || 'Połączono.'); P.punkty = null; laduj(true); });
+}
+function pktOkno(id) {
+  var p = pkt(id); if (!p) return;
+  var cele = P.punkty.filter(function (x) { return x.st === 'AKTYWNY' && x.id !== id; }).map(function (x) {
+    return '<option value="' + esc(x.id) + '">' + esc(x.n) + (x.a ? ' – ' + esc(x.a) : '') + '</option>'; }).join('');
+  okno('<h3>' + esc(p.n) + '</h3><div class="mut">' + pktOpis(p) + '</div>' +
+    (p.lat ? '<div class="mut"><a style="color:#38bdf8" target="_blank" href="https://maps.google.com/?q=' + p.lat + ',' + p.lng + '">📍 pokaż na mapie</a></div>' : '') +
+    '<div class="lbl">Nazwa</div><input id="pN" value="' + esc(p.n) + '">' +
+    '<div class="lbl">Adres</div><input id="pA" value="' + esc(p.a || '') + '">' +
+    '<div class="lbl">Telefon</div><input id="pT" inputmode="tel" value="' + esc(p.t || '') + '">' +
+    '<div class="lbl">Uwagi</div><input id="pU" value="' + esc(p.uw || '') + '">' +
+    '<button class="niebieski szer" onclick="zmien(\'punktZmien\',{id:\'' + esc(id) + '\',akcja:\'dane\',nazwa:$(\'pN\').value,adres:$(\'pA\').value,tel:$(\'pT\').value,uwagi:$(\'pU\').value},function(){zamknij();toast(\'Zapisano.\');P.punkty=null;laduj(true);})">Zapisz</button>' +
+    (p.st === 'AKTYWNY' ? '<div class="lbl">To dubel innego punktu? Połącz z:</div><select id="pDo">' + cele + '</select>' +
+      '<div class="mut" style="margin-top:4px">Ten punkt zniknie, a jego saldo (' + p.s + ') i wizyty przejdą do wybranego.</div>' +
+      '<button class="szer" onclick="if(potwierdz(this,\'sc' + esc(id) + '\'))scal(\'' + esc(id) + '\',$(\'pDo\').value)">🔗 Połącz</button>' +
+      '<button class="szer czerwony" onclick="if(potwierdz(this,\'dz' + esc(id) + '\'))zmien(\'punktZmien\',{id:\'' + esc(id) + '\',akcja:\'dezaktywuj\'},function(){zamknij();toast(\'Punkt ukryty u kierowców.\');P.punkty=null;laduj(true);})">Ukryj u kierowców (nie jeździmy już)</button>'
+      : '<button class="szer" onclick="zmien(\'punktZmien\',{id:\'' + esc(id) + '\',akcja:\'aktywuj\'},function(){zamknij();toast(\'Przywrócono.\');P.punkty=null;laduj(true);})">Przywróć</button>') +
+    '<button class="szer" onclick="zamknij()">✖ Zamknij</button>');
+}
+
+/* ================= TOWARY ================= */
+function rysujTowary() {
+  var dost = [], ile = {};
+  P.towary.forEach(function (t) { if (!ile[t.d]) { ile[t.d] = 0; dost.push(t.d); } ile[t.d]++; });
+  if (!P.dost || dost.indexOf(P.dost) < 0) P.dost = dost[0] || '';
+  var h = '<div class="mut" style="margin-bottom:8px">Nazwy towarów w zamówieniach. Dotknij nazwy, żeby ją poprawić albo połączyć z inną – zmienią się wszystkie zamówienia, a przy następnym wpisaniu starej nazwy zapisze się nowa.</div>' +
+    '<select id="tDost" onchange="P.dost=this.value;rysujTowary()">' + dost.map(function (d) {
+      return '<option' + (d === P.dost ? ' selected' : '') + ' value="' + esc(d) + '">' + esc(d) + ' (' + ile[d] + ')</option>'; }).join('') + '</select>' +
+    '<input type="search" id="tSzukaj" placeholder="🔍 Szukaj towaru" value="' + esc(P.tSzukaj || '') + '" oninput="P.tSzukaj=this.value;rysujListeTow()" style="margin:8px 0">' +
+    '<div id="tLista"></div>';
+  var al = P.aliasy.filter(function (a) { return a.d === P.dost; });
+  if (al.length) h += '<div class="box"><b>Połączone wcześniej</b>' + al.map(function (a) { return '<div class="mut" style="margin-top:4px">' + esc(a.k) + ' → <b style="color:var(--txt)">' + esc(a.n) + '</b></div>'; }).join('') + '</div>';
+  $('tresc').innerHTML = h;
+  rysujListeTow();
+}
+function rysujListeTow() {
+  var q = norm(P.tSzukaj || ''), l = P.towary.filter(function (t) { return t.d === P.dost && (!q || norm(t.n).indexOf(q) >= 0); });
+  $('tLista').innerHTML = l.map(function (t, i) {
+    return '<button class="karta" data-n="' + esc(t.n) + '" onclick="towOkno(this.dataset.n)"><div class="n"><b>' + esc(t.n) + '</b><span>ostatnio ' + esc(t.ost || '') + '</span></div><span class="licz">' + t.u + '×</span></button>';
+  }).join('') || '<div class="mut">Brak.</div>';
+}
+function towOkno(n) {
+  var inne = P.towary.filter(function (t) { return t.d === P.dost && t.n !== n; });
+  okno('<h3>' + esc(n) + '</h3><div class="mut">' + esc(P.dost) + '</div>' +
+    '<div class="lbl">Nowa nazwa albo wybierz istniejącą, żeby połączyć</div>' +
+    '<input id="tNa" class="upper" list="tInne" value="' + esc(n) + '" autocomplete="off"><datalist id="tInne">' +
+    inne.map(function (t) { return '<option value="' + esc(t.n) + '">'; }).join('') + '</datalist>' +
+    '<button class="niebieski szer" onclick="towZapisz(this)">Zapisz</button><button class="szer" onclick="zamknij()">✖ Anuluj</button>');
+  P.towZ = n;
+}
+function towZapisz(btn) {
+  var na = $('tNa').value.replace(/\s+/g, ' ').trim().toUpperCase();
+  if (!na || na === P.towZ) { zamknij(); return; }
+  var jest = P.towary.some(function (t) { return t.d === P.dost && t.n === na; });
+  if (!potwierdz(btn, 'tow', jest ? 'Połączyć z „' + na + '”? Dotknij jeszcze raz' : 'Zmienić na „' + na + '”? Dotknij jeszcze raz')) return;
+  zmien('zmienTowar', { dostawca: P.dost, z: P.towZ, na: na }, function (j) {
+    zamknij(); toast('Zmieniono ' + j.zmieniono + ' poz. zamówień.'); P.towary = null; laduj(true);
+  });
+}
+
+zakladka('konta');
+</script>
+</body>
+</html>

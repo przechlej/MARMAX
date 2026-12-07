@@ -111,7 +111,7 @@ tr.klik{cursor:pointer}
 <body>
 
 <div id="toast"></div>
-<a id="wymus" target="_top" href="https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec" onclick="zapamietajOdsw()"><span class="wIko">🔄</span><b>Jest nowa wersja aplikacji</b><span>Dotknij ekranu, żeby ją wczytać.</span><span class="wBtn">ODŚWIEŻ</span></a>
+<a id="wymus" target="_top" href="./magazyn.html" onclick="zapamietajOdsw()"><span class="wIko">🔄</span><b>Jest nowa wersja aplikacji</b><span>Dotknij ekranu, żeby ją wczytać.</span><span class="wBtn">ODŚWIEŻ</span></a>
 <div id="banner">Jest nowa wersja aplikacji. <a target="_top" href="https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec">Odśwież</a></div>
 
 <div class="top">
@@ -679,7 +679,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.0';
+var WERSJA = '6.1';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
@@ -1288,6 +1288,8 @@ function pobierzPdf() {
 .zChip{padding:7px 10px;border-radius:20px;font-size:.8rem;font-weight:700}
 .zChip.on{background:rgba(245,158,11,.3);border-color:var(--amber)}
 .zUwRow{color:#fcd34d}
+#zlTekst,#zfTowar,#zlDost,#zfDost{text-transform:uppercase}
+#zlTow .zChip{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.5);color:#e2e8f0}
 </style>
 
 <div id="vZam" style="display:none">
@@ -1334,7 +1336,9 @@ function pobierzPdf() {
   <div class="lbl">Dostawca</div>
   <input type="text" id="zlDost" list="zDostLista" placeholder="np. KAWSKI" autocomplete="off">
   <div class="lbl">Towary – każdy w nowej linii, na końcu ilość</div>
-  <textarea id="zlTekst" rows="8" oninput="zlPodglad()" placeholder="filet z kurczaka 20&#10;udko 15 / tylko świeże&#10;skrzydełka 10 kart.&#10;jaja 30 szt."></textarea>
+  <textarea id="zlTekst" rows="8" oninput="zlPodglad()" placeholder="BOCZEK ŚW BS 20&#10;ŁOP BK VAC 15 / tylko świeże&#10;SKRZYDEŁKA 10 kart."></textarea>
+  <div class="legend">Dotknij podpowiedzi, żeby wpisać towar tak jak zawsze. Ta sama pozycja wpisana drugi raz – ilości się zsumują.</div>
+  <div class="zChips" id="zlTow"></div>
   <div class="lbl">Jednostka, gdy nie wpiszesz (domyślnie kg)</div>
   <select id="zlJedn" onchange="zlPodglad()"></select>
   <div class="lbl">Uwagi do całej dostawy – widzą magazynierzy (opcjonalnie)</div>
@@ -1352,7 +1356,7 @@ function pobierzPdf() {
   <div class="lbl">Dostawca</div>
   <input type="text" id="zfDost" list="zDostLista" autocomplete="off">
   <div class="lbl">Towar</div>
-  <input type="text" id="zfTowar" autocomplete="off">
+  <input type="text" id="zfTowar" list="zTowLista" autocomplete="off">
   <div class="zG2">
     <div><div class="lbl">Ilość</div><input type="number" inputmode="decimal" step="any" id="zfIle"></div>
     <div><div class="lbl">Jednostka</div><select id="zfJedn"></select></div>
@@ -1372,6 +1376,7 @@ function pobierzPdf() {
   <button class="wide" onclick="zamknij('mZamUw')">✖ Anuluj</button>
 </div></div>
 <datalist id="zDostLista"></datalist>
+<datalist id="zTowLista"></datalist>
 
 <script>
 var Z = { data: '', dzis: '', pozycje: [], dni: [], jedn: ['szt.', 'kg', 'kart.', 'opak.', 'pal.'], dost: '', uwagi: {} };
@@ -1655,7 +1660,8 @@ function zamPoZmianie(msg, poOk) {
     Z.chce = res.stan.data;
     zamUstaw(res.stan);
     if (poOk) poOk();
-    toast('✅ ' + msg, true);
+    TW.lista = null;
+    toast('✅ ' + ((res && res.info) || msg), true);
   };
 }
 
@@ -1715,6 +1721,7 @@ function zamLista(dost) {
   $('zlUwagi').value = '';
   zamJednostki($('zlJedn'), 'kg'); // domyslnie kilogramy
   zlPodglad();
+  towLaduj(zlPodglad);
   pokaz('mZamLista');
   (dost ? $('zlTekst') : $('zlDost')).focus();
 }
@@ -1771,6 +1778,7 @@ function zamForm(z) {
   zamJednostki($('zfJedn'), z.jedn);
   $('zfUsun').textContent = '🗑 Usuń pozycję';
   pokaz('mZamForm');
+  towLaduj(towDatalista);
 }
 function zfZapisz() {
   if (zamZajety || !ZF) return;
@@ -2475,5 +2483,129 @@ setInterval(function () {
 }, 60000);
 </script>
 
+<script>
+/* ---------- Jednolite nazwy towarow w zamowieniach (wersja 6.1) ----------
+   Ta sama logika klucza co mag.towar_klucz w bazie: BEZ SKORY = BS, SWIEZY = SW, LOPATKA = LOP itd.
+   Podglad listy pokazuje nazwe, pod jaka pozycja sie zapisze, i czy doda sie do pozycji, ktora juz jest. */
+var TW = { lista: null, alias: {}, laduje: false };
+
+function towKlucz(t) {
+  var s = String(t || '').toUpperCase();
+  s = s.replace(/[ĄĆĘŁŃÓŚŹŻ]/g, function (c) { return 'ACELNOSZZ'['ĄĆĘŁŃÓŚŹŻ'.indexOf(c)]; });
+  s = s.replace(/(\d)\s*[.,]\s*(\d)/g, '$1,$2');
+  s = s.replace(/\b([BZ])\s*\/\s*([KS])\b/g, '$1$2');
+  s = s.replace(/[^A-Z0-9,\/+%-]+/g, ' ');
+  s = ' ' + s.trim().replace(/\s+/g, ' ') + ' ';
+  s = s.replace(' BEZ SKORY ', ' BS ').replace(' ZE SKORA ', ' ZS ').replace(' Z SKORA ', ' ZS ');
+  s = s.replace(' BEZ KOSCI ', ' BK ').replace(' Z KOSCIA ', ' ZK ');
+  var Z = [[/ (SWIEZY|SWIEZA|SWIEZE|SWIEZ) /g, ' SW '], [/ (MROZONY|MROZONA|MROZONE|MROZ|MROZONKA) /g, ' MR '],
+    [/ (LOPATKA|LOPATKI) /g, ' LOP '], [/ (EXTRA|EKSTRA) /g, ' EX '], [/ (WIEPRZOWE|WIEPRZOWA|WIEPRZOWY|WIEPRZ) /g, ' WP '],
+    [/ (DROBIOWE|DROBIOWA|DROBIOWY) /g, ' DR '], [/ (TRYBOWANA|TRYBOWANY|TRYBOWANE) /g, ' TRYB '], [/ (VACUUM|VAKUM|WAK|VAK) /g, ' VAC '],
+    [/ (\d+) (GR|G|GRAM|GRAMOW) /g, ' $1GR '], [/ (\d+)G /g, ' $1GR '], [/ (\d+) KG /g, ' $1KG ']];
+  Z.forEach(function (z) { s = s.replace(z[0], z[1]); });
+  return s.replace(/\s+/g, ' ').trim();
+}
+function towLadny(t) { return String(t || '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+
+function towLaduj(po) {
+  if (TW.lista) { if (po) po(); return; }
+  if (TW.laduje) return;
+  TW.laduje = true;
+  sbApi('pobierzTowary', []).then(function (R) {
+    TW.laduje = false;
+    if (!R || R.status !== 'OK') return;
+    TW.lista = R.towary || [];
+    TW.alias = {};
+    (R.aliasy || []).forEach(function (a) { TW.alias[a.d + '|' + a.k] = a.n; });
+    if (po) po();
+  }).catch(function () { TW.laduje = false; });
+}
+function towDostawcy(dost) { return (TW.lista || []).filter(function (t) { return t.d === dost; }); }
+// nazwa, pod jaka pozycja sie zapisze (null = nowa nazwa u tego dostawcy)
+function towKanon(dost, towar) {
+  var k = towKlucz(towar);
+  if (TW.alias[dost + '|' + k]) return TW.alias[dost + '|' + k];
+  var l = towDostawcy(dost);
+  for (var i = 0; i < l.length; i++) if (towKlucz(l[i].n) === k) return l[i].n;
+  return null;
+}
+
+// podglad listy: nazwa po ujednoliceniu, nowe nazwy, dopisanie do pozycji, ktora juz jest
+function zlPodglad() {
+  var p = zlParsuj(), h = '', dost = towLadny($('zlDost').value), dzien = $('zlData').value;
+  var jest = {}, pak = Z.pak[dzien];
+  ((pak && pak.pozycje) || (dzien === Z.data ? Z.pozycje : [])).forEach(function (z) {
+    if (z.dostawca === dost && !z.status) jest[z.towar + '|' + z.jedn] = z.ilosc;
+  });
+  var suma = {}, wiersze = [];
+  p.ok.forEach(function (x) {
+    var kan = dost ? towKanon(dost, x.towar) : null, nazwa = kan || towLadny(x.towar), kl = nazwa + '|' + x.jedn;
+    var il = Number(x.ilosc);
+    if (suma[kl] !== undefined) { suma[kl].il += il; suma[kl].razy++; return; }
+    suma[kl] = { nazwa: nazwa, jedn: x.jedn, il: il, razy: 1, nowy: !kan, zm: kan && kan !== towLadny(x.towar), byl: jest[kl], uw: x.uwagi, wpis: x.towar };
+    wiersze.push(suma[kl]);
+  });
+  if (wiersze.length) h += '<div class="lbl">Rozpoznano ' + p.ok.length + ' poz.' + (wiersze.length < p.ok.length ? ' → ' + wiersze.length + ' po zsumowaniu' : '') + '</div>' +
+    wiersze.map(function (w) {
+      var tot = w.il + (w.byl || 0);
+      return '<div><b>' + esc(w.nazwa) + '</b> — <b>' + zamFmt(Math.round(tot * 1000) / 1000) + ' ' + esc(w.jedn) + '</b>' +
+        (w.byl ? ' <span class="zUwRow">(było ' + zamFmt(w.byl) + ' + ' + zamFmt(w.il) + ')</span>' : '') +
+        (w.razy > 1 ? ' <span class="zUwRow">(' + w.razy + '× w liście)</span>' : '') +
+        (w.nowy && dost && TW.lista ? ' <span style="color:#38bdf8">● nowy towar</span>' : '') +
+        (w.zm ? '<br><small style="color:var(--mut)">wpisano: ' + esc(w.wpis) + '</small>' : '') +
+        (w.uw ? ' <span class="zUwRow">📝 ' + esc(w.uw) + '</span>' : '') + '</div>';
+    }).join('');
+  if (p.zle.length) h += '<div class="zBlad">Brak ilości na końcu linii: ' + p.zle.join(', ') + '</div>';
+  $('zlPodglad').innerHTML = h;
+  towPodpowiedz();
+}
+
+// podpowiedzi pod polem: towary dostawcy pasujace do linii, w ktorej jest kursor
+function towLinia() {
+  var t = $('zlTekst'), v = t.value, poz = t.selectionStart || 0;
+  var od = v.lastIndexOf('\n', poz - 1) + 1, doo = v.indexOf('\n', poz); if (doo < 0) doo = v.length;
+  return { od: od, doo: doo, tekst: v.slice(od, doo) };
+}
+function towPodpowiedz() {
+  var box = $('zlTow'); if (!box) return;
+  var dost = towLadny($('zlDost').value);
+  if (!dost || !TW.lista) { box.innerHTML = ''; return; }
+  var l = towLinia(), wpis = l.tekst.replace(/\s\/.*$/, '').replace(/[\s;:,\t-]*\d+(?:[.,]\d+)?\s*(szt|kg|kart|opak|pal)?\.?\s*$/i, '').trim();
+  var k = towKlucz(wpis), lista = towDostawcy(dost);
+  if (k) {
+    var slowa = k.split(' ');
+    lista = lista.filter(function (t) { var tk = towKlucz(t.n); return slowa.every(function (s) { return tk.indexOf(s) >= 0; }); });
+    if (lista.length === 1 && towKlucz(lista[0].n) === k) lista = [];
+  }
+  box.innerHTML = lista.slice(0, 12).map(function (t, i) {
+    return '<button type="button" class="zChip" data-i="' + i + '">' + esc(t.n) + '</button>';
+  }).join('');
+  TW.pokazane = lista.slice(0, 12);
+}
+function towWybierz(i) {
+  var t = TW.pokazane && TW.pokazane[i]; if (!t) return;
+  var pole = $('zlTekst'), l = towLinia(), reszta = l.tekst.match(/([\s;:,\t-]*\d+(?:[.,]\d+)?\s*(?:szt|kg|kart|opak|pal)?\.?\s*(?:\s\/.*)?)$/i);
+  var nowa = t.n + (reszta ? ' ' + reszta[1].trim() : ' ');
+  pole.value = pole.value.slice(0, l.od) + nowa + pole.value.slice(l.doo);
+  var kur = l.od + nowa.length; pole.focus(); pole.setSelectionRange(kur, kur);
+  zlPodglad();
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#zlTow button[data-i]');
+  if (b) { e.preventDefault(); towWybierz(+b.getAttribute('data-i')); }
+});
+['input', 'click', 'keyup'].forEach(function (ev) {
+  document.addEventListener(ev, function (e) { if (e.target && e.target.id === 'zlTekst') towPodpowiedz(); });
+});
+document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'zlDost' || e.target.id === 'zlData')) zlPodglad(); });
+document.addEventListener('change', function (e) { if (e.target && e.target.id === 'zlDost') zlPodglad(); });
+
+// formularz jednej pozycji: lista towarow dostawcy do wyboru
+function towDatalista() {
+  var dl = $('zTowLista'); if (!dl) return;
+  dl.innerHTML = towDostawcy(towLadny($('zfDost').value)).map(function (t) { return '<option value="' + esc(t.n) + '">'; }).join('');
+}
+document.addEventListener('input', function (e) { if (e.target && e.target.id === 'zfDost') towDatalista(); });
+</script>
 </body>
 </html>

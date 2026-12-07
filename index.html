@@ -115,6 +115,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
   <button class="big nb" id="mMag" style="margin-bottom:10px" onclick="location.href='magazyn.html'">📦 Magazyn<br><small style="font-weight:400">pojemniki i palety · zamówienia · cennik</small></button>
   <button class="big" id="mKier" style="margin-bottom:10px" onclick="idzKierowca()">🚚 Pojemniki u klientów</button>
   <button class="big" id="mSaldo" style="margin-bottom:10px" onclick="pokazSaldo()">📊 Moje saldo z magazynem</button>
+  <button class="big" id="mPanel" style="margin-bottom:10px;border-color:#a78bfa" onclick="location.href='panel.html'">⚙️ Panel kierownika<br><small style="font-weight:400">konta · punkty klientów · nazwy towarów</small></button>
   <button class="link" style="margin-top:14px" onclick="wyloguj()">Wyloguj</button>
 </div>
 
@@ -194,7 +195,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '2.0';
+var WERSJA = '2.1';
 // Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
 var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
 var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
@@ -554,7 +555,7 @@ function start(poLogowaniu) {
 function pokazMenu() {
   var r = role();
   $('mKto').textContent = S.auth.kierowca;
-  $('mMag').style.display = r.m ? '' : 'none'; $('mKier').style.display = r.k ? '' : 'none'; $('mSaldo').style.display = r.saldo ? '' : 'none';
+  $('mMag').style.display = r.m ? '' : 'none'; $('mKier').style.display = r.k ? '' : 'none'; $('mSaldo').style.display = r.saldo ? '' : 'none'; $('mPanel').style.display = r.kier ? '' : 'none';
   ekran('ekMenu');
 }
 function wrocMenu() { if (ileModulow() > 1 || !role().k) pokazMenu(); else idzKierowca(); }
