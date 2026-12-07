@@ -1,6 +1,7 @@
-# MARMAX – E2 u klientów
+# MARMAX – Terminal magazynowy
 
-Aplikacja dla kierowców: ile pojemników E2 zostawili i odebrali w każdym punkcie.
-Działa offline (wpisy czekają w telefonie i wysyłają się same), dane trafiają do arkusza Google firmy.
+Aplikacja firmy MARMAX: pojemniki E2 u klientów (kierowcy), magazyn – pojemniki i palety, zamówienia, cennik.
+Każdy widzi tylko moduły swojej roli: kierowca – pojemniki E2 u klientów; magazynier – magazyn i zamówienia; kierownik – wszystko.
+Działa offline; dane trafiają do bazy firmy (Supabase, region Frankfurt, UE).
 
 W tym repozytorium jest **tylko kod strony** – żadnych danych klientów ani PIN-ów.
