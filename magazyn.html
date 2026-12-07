@@ -679,7 +679,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.2';
+var WERSJA = '6.3';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
@@ -1740,7 +1740,7 @@ function zoZapisz(cofnij) {
 function zamLista(dost) {
   if (!pelne()) { toast('Zamówienia wpisuje osoba z pełnymi uprawnieniami.', false); return; }
   zamPodpowiedzi();
-  $('zlData').value = zamPlus(Z.dzis, 1); // domyslnie dostawa na jutro
+  $('zlData').value = Z.data > Z.dzis ? Z.data : zamPlus(Z.dzis, 1); // dzien, ktory ogladasz; z dzisiaj/przeszlosci – jutro
   $('zlDost').value = dost || '';
   $('zlTekst').value = '';
   $('zlUwagi').value = '';
