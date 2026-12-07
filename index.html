@@ -148,7 +148,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '1.1';
+var WERSJA = '1.2';
 // Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
 var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
 var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
@@ -403,7 +403,7 @@ function pokazLogin(info, kto) {
   post({ akcja: 'lista' }, 20000).then(function (j) {
     var l = j.kierowcy || [];
     $('lKier').innerHTML = l.length ? l.map(function (n) { return '<button data-k="' + esc(n) + '" class="' + (n === S.kierWyb ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('')
-      : '<div class="mut">Żaden kierowca nie ma jeszcze PIN-u. Kierownik ustawia go w arkuszu „Kierowcy_Aplikacja”.</div>';
+      : '<div class="mut">Żaden kierowca nie ma jeszcze PIN-u. Poproś kierownika o ustawienie PIN-u.</div>';
   }).catch(function () { $('lKier').innerHTML = '<div class="mut">Do pierwszego logowania potrzebny jest internet. <button class="link" onclick="pokazLogin()">Spróbuj jeszcze raz</button></div>'; });
 }
 $('lKier').onclick = function (e) {
