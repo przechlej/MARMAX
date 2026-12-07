@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-180.png">
+<meta charset="UTF-8">
+<title>MARMAX – Magazyn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{--bg:#0b1220;--card:#162033;--card2:#1f2c46;--line:rgba(255,255,255,.12);--txt:#f8fafc;--mut:#94a3b8;--blue:#3b82f6;--green:#10b981;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding:10px 12px 50px;max-width:560px;margin:0 auto;font-size:16px}
+button{font-size:1rem;color:var(--txt);cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6}
+#banner{display:none;background:#be123c;padding:12px;border-radius:12px;margin-bottom:10px;text-align:center;font-weight:700}
+#banner a{display:inline-block;background:#fff;color:#be123c;padding:6px 14px;margin-left:8px;font-weight:800;border-radius:12px;text-decoration:none}
+#wymus{display:none;position:fixed;inset:0;z-index:500;background:#0b1220;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;text-decoration:none;font-size:1.1rem}
+#wymus b{font-size:1.5rem}
+#wymus .wIko{font-size:3.5rem}
+#wymus .wBtn{background:#3b82f6;padding:16px 40px;border-radius:16px;font-weight:800;font-size:1.2rem;margin-top:10px}
+#toast{display:none;position:fixed;left:12px;right:12px;bottom:18px;padding:14px 16px;border-radius:14px;font-weight:700;z-index:300;text-align:center;color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo img{height:40px;width:40px;object-fit:contain;background:#fff;border-radius:10px;padding:2px}
+.logo b{display:block;font-size:.9rem}
+.logo small{color:var(--mut);font-size:.75rem}
+.user{padding:8px 12px;border-radius:20px;color:#38bdf8;font-weight:700;font-size:.85rem;border-color:rgba(56,189,248,.4);white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.tabs button{padding:13px 4px;font-weight:800;color:var(--mut)}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cnt{background:rgba(255,255,255,.2);border-radius:10px;padding:1px 7px;font-size:.8rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.sw button{padding:11px 4px;font-weight:700;color:var(--mut)}
+.sw button.on{border-color:var(--blue);background:rgba(59,130,246,.25);color:#fff}
+.row{display:flex;gap:8px;margin:10px 0}
+.row input{flex:1;min-width:0}
+input[type=text],input[type=number],input[type=password],select{background:var(--card);border:1px solid var(--line);color:#fff;padding:12px 14px;border-radius:12px;font-size:1rem;outline:none;width:100%}
+.add{padding:0 14px;color:#38bdf8;font-weight:800;white-space:nowrap}
+.card{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:14px}
+.cardL{min-width:0}
+.name{font-size:1.05rem;font-weight:800}
+.today{font-size:.8rem;color:var(--mut);margin-top:3px}
+.today.yes{color:#e2e8f0;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
+.tLbl{color:var(--mut);font-weight:700}
+.tCo{font-weight:800}
+.tIn,.tOut{padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap}
+.tIn{background:rgba(16,185,129,.28);color:#6ee7b7}
+.tOut{background:rgba(239,68,68,.28);color:#fca5a5}
+.tIn b,.tOut b{font-size:1.05rem;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ent td{font-weight:800;font-size:1rem;padding-top:14px;border-bottom:none}
+.hist{float:right;font-size:.72rem;color:#38bdf8;font-weight:600}
+.sub td:first-child{padding-left:14px;color:var(--mut)}
+.sub2 td{font-size:.8rem;padding-top:4px;padding-bottom:4px;color:var(--mut)}
+.pills{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pill{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.plus{background:rgba(16,185,129,.16);color:#34d399}
+.minus{background:rgba(239,68,68,.16);color:#f87171}
+.zero{background:rgba(148,163,184,.14);color:#94a3b8}
+.empty,.muted{color:var(--mut);font-size:.9rem}
+.empty{text-align:center;padding:26px}
+.back{padding:10px 16px;font-weight:800;margin-bottom:10px}
+.hero{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.hero small{color:var(--mut);font-weight:700;text-transform:uppercase;font-size:.72rem}
+.hero h2{font-size:1.4rem;color:#38bdf8}
+.saldaRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sbox{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:86px}
+.sbox b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.25rem}
+.sbox span{font-size:.7rem;color:var(--mut);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.box.warn{border-color:var(--amber);background:rgba(245,158,11,.1)}
+.lbl{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 6px}
+.box .lbl:first-child{margin-top:0}
+.dzRow{font-size:1rem;margin-top:4px}
+.tagIn,.tagOut{display:inline-block;font-weight:800;padding:3px 8px;border-radius:8px;margin-left:6px}
+.tagIn{background:rgba(16,185,129,.2);color:#6ee7b7}
+.tagOut{background:rgba(239,68,68,.2);color:#fca5a5}
+.dzLog{font-size:.8rem;color:var(--mut);margin:2px 0 0 4px}
+.opt{padding:12px 4px;font-weight:800}
+.opt.on{border-color:var(--blue);background:rgba(59,130,246,.3)}
+.dir{padding:14px 6px;font-weight:800;font-size:1.05rem}
+.dir small{display:block;font-weight:600;color:var(--mut);font-size:.72rem;margin-top:3px}
+.dir.in.on{border-color:var(--green);background:rgba(16,185,129,.28)}
+.dir.out.on{border-color:var(--red);background:rgba(239,68,68,.28)}
+.qty{font-family:ui-monospace,Menlo,Consolas,monospace !important;font-size:2.2rem !important;font-weight:800;text-align:center;color:#38bdf8 !important}
+.quick{padding:11px 0;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
+.clear{width:100%;padding:10px;margin-top:6px;color:#fca5a5}
+.submit{width:100%;padding:17px;margin-top:14px;background:var(--blue);border-color:var(--blue);font-size:1.15rem;font-weight:800;border-radius:16px}
+.link{width:100%;padding:13px;font-weight:700;color:#38bdf8}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;color:var(--mut);font-size:.7rem;text-transform:uppercase;padding:9px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+td.r,th.r{text-align:right}
+td small{color:var(--mut);display:block;font-size:.72rem}
+tr.klik{cursor:pointer}
+.sec td{background:rgba(255,255,255,.05);font-weight:800;color:var(--mut);font-size:.75rem;text-transform:uppercase}
+.num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.cin{color:#34d399}.cout{color:#f87171}
+.numbtn{padding:6px 10px;min-width:46px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.legend{font-size:.78rem;color:var(--mut);margin:8px 2px}
+.modal{display:none;position:fixed;inset:0;background:rgba(3,7,18,.88);z-index:200;align-items:center;justify-content:center;padding:16px}
+.mc{background:#0f172a;border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:400px;max-height:90vh;overflow:auto}
+.mc h3{font-size:1.1rem;margin-bottom:10px}
+.wide{width:100%;padding:14px;font-weight:700;text-align:left}
+.mc .wide{width:100%;padding:14px;margin-top:8px;font-weight:800;text-align:left}
+.big{font-size:1.5rem;font-weight:800;color:#fbbf24;margin:8px 0}
+.bAdd{background:rgba(16,185,129,.25);border-color:var(--green)}
+.bFix{background:rgba(245,158,11,.22);border-color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<a id="wymus" target="_top" href="https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec" onclick="zapamietajOdsw()"><span class="wIko">🔄</span><b>Jest nowa wersja aplikacji</b><span>Dotknij ekranu, żeby ją wczytać.</span><span class="wBtn">ODŚWIEŻ</span></a>
+<div id="banner">Jest nowa wersja aplikacji. <a target="_top" href="https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec">Odśwież</a></div>
+
+<div class="top">
+  <div class="logo">
+    <img src="https://lh3.googleusercontent.com/d/1j77sBzxK305sVGwZGpjMbSyqwPh0mE-c" alt="" onerror="this.style.display='none'">
+    <div><b>POJEMNIKI I PALETY</b><small id="lblData">Ładowanie...</small></div>
+  </div>
+  <button class="user" id="btnUser" onclick="pokazProfile()">👤 Kto wpisuje?</button>
+</div>
+
+<div class="tabs" id="tabs">
+  <button id="tabLista" class="on" onclick="widok('lista')">✍️ Wpisz</button>
+  <button id="tabDzis" onclick="widok('dzis')">📋 Dziś <span class="cnt" id="cntDzis">0</span></button>
+  <button id="tabSalda" onclick="widok('salda')">📊 Salda</button>
+</div>
+
+<!-- 1. LISTA PODMIOTOW -->
+<div id="vLista">
+  <div class="g2 sw">
+    <button id="swD" class="on" onclick="kategoria('Dostawca')">🏢 Dostawcy (<span id="cntD">0</span>)</button>
+    <button id="swK" onclick="kategoria('Kierowca')">🚚 Kierowcy (<span id="cntK">0</span>)</button>
+  </div>
+  <div class="row">
+    <input type="text" id="szukaj" placeholder="🔍 Szukaj..." oninput="renderLista()">
+    <button class="add" id="btnNowy" onclick="pokazDodaj()">+ Nowy</button>
+  </div>
+  <div id="lista"><div class="empty">Pobieranie danych...</div></div>
+</div>
+
+<!-- 2. DZISIEJSZE WPISY -->
+<div id="vDzis" style="display:none">
+  <div class="box warn" id="dzisOtwarte" style="display:none"></div>
+  <div class="box">
+    <div class="lbl">Wszystko, co dziś wpisano (terminal i arkusz)</div>
+    <table><thead><tr><th>Podmiot</th><th>Co</th><th class="r">⬇️ Przyj.</th><th class="r">⬆️ Wyd.</th><th>Kto</th></tr></thead><tbody id="dzisBody"></tbody></table>
+    <div class="legend" id="dzisBrak"></div>
+    <div class="legend">Lista odświeża się sama co 30 sekund. Dotknij wiersza, żeby dopisać lub poprawić.</div>
+  </div>
+</div>
+
+<!-- 3. SALDA -->
+<div id="vSalda" style="display:none">
+  <div class="row">
+    <input type="text" id="szukajS" placeholder="🔍 Szukaj..." oninput="renderSalda()">
+    <button class="add" id="btnPdfOpen" style="color:#fbbf24" onclick="pokaz('mPdf')">📄 PDF</button>
+  </div>
+  <div class="g4 sw" id="okresy" style="margin-bottom:10px">
+    <button class="on" data-o="" onclick="okres(this)">Całość</button>
+    <button data-o="tm" onclick="okres(this)">Ten miesiąc</button>
+    <button data-o="pm" onclick="okres(this)">Poprz. miesiąc</button>
+    <button data-o="t7" onclick="okres(this)">7 dni</button>
+  </div>
+  <div class="box">
+    <table><thead><tr><th>Podmiot / grupa</th><th>Typ</th><th class="r">Przyj.</th><th class="r">Wyd.</th><th class="r" id="thSaldo">Saldo</th></tr></thead><tbody id="saldaBody"></tbody></table>
+    <div class="legend" id="okresOpis"></div>
+    <div class="legend"><b>Dostawcy:</b> plus = dostawca ma nasze opakowania, minus = my mamy jego. <b>Kierowcy:</b> minus = kierowca nie zwrócił wszystkiego. Dotknij nazwy, żeby zobaczyć historię dzień po dniu.</div>
+  </div>
+</div>
+
+<!-- 4. WPIS -->
+<div id="vWpis" style="display:none">
+  <button class="back" onclick="widok(S.powrot)">← Wróć</button>
+  <div class="hero">
+    <small id="wTyp"></small>
+    <h2 id="wNazwa"></h2>
+    <div class="saldaRow" id="wSalda"></div>
+  </div>
+  <div class="box" id="wDzis"></div>
+  <div class="box">
+    <div class="lbl">Za który dzień?</div>
+    <div class="g2" id="wDzien">
+      <button class="opt on" data-d="0" onclick="dzien(this)">Dziś</button>
+      <button class="opt" id="btnInnyDzien" data-d="1" onclick="dzien(this)">Wczoraj</button>
+    </div>
+    <div id="wOpakWrap">
+      <div class="lbl">Co?</div>
+      <div class="g4">
+        <button class="opt on" data-opak="Pojemniki E2" onclick="opak(this)">Pojemniki E2</button>
+        <button class="opt" data-opak="Palety H1" onclick="opak(this)">Palety H1</button>
+        <button class="opt" data-opak="Palety EURO" onclick="opak(this)">Palety EURO</button>
+        <button class="opt" data-opak="Palety HEP" onclick="opak(this)">Palety HEP</button>
+      </div>
+    </div>
+    <div class="lbl">Kierunek</div>
+    <div class="g2" id="wRuch"></div>
+    <div class="lbl">Ile sztuk?</div>
+    <input type="number" inputmode="numeric" pattern="[0-9]*" id="wIlosc" class="qty" placeholder="0">
+    <div class="g4" style="margin-top:8px">
+      <button class="quick" onclick="plus(1)">+1</button>
+      <button class="quick" onclick="plus(5)">+5</button>
+      <button class="quick" onclick="plus(10)">+10</button>
+      <button class="quick" onclick="plus(50)">+50</button>
+    </div>
+    <button class="clear" onclick="document.getElementById('wIlosc').value=''">Wyczyść</button>
+    <button class="submit" id="btnZapisz" onclick="zapisz('')">ZAPISZ</button>
+  </div>
+  <button class="link" onclick="otworzHistorie(S.podmiot,S.typ,'wpis')">📅 Historia dzień po dniu / korekta</button>
+  <button class="link" id="btnUsun" style="color:#fca5a5;margin-top:8px" onclick="pokazUsun()">🗑 Usuń ten podmiot</button>
+</div>
+
+<!-- 5. HISTORIA -->
+<div id="vHist" style="display:none">
+  <button class="back" onclick="widok(S.powrotH)">← Wróć</button>
+  <div class="hero"><small id="hTyp"></small><h2 id="hNazwa"></h2></div>
+  <div class="box" id="hPocz"></div>
+  <div class="box">
+    <table><thead><tr><th>Data</th><th>Co</th><th class="r">⬇️ Przyj.</th><th class="r">⬆️ Wyd.</th><th class="r">Dzień</th></tr></thead><tbody id="hBody"></tbody></table>
+    <div class="legend">Dotknij liczby, żeby ją poprawić (dni wcześniejsze niż dziś: tylko osoby z pełnymi uprawnieniami). Korekta zmienia liczbę w tabeli miesiąca i zostawia notatkę w komórce.</div>
+  </div>
+</div>
+
+<!-- OKNA -->
+<div class="modal" id="mProfil"><div class="mc"><h3>👤 Kto wpisuje?</h3><div id="profile"></div></div></div>
+
+<div class="modal" id="mUsun"><div class="mc">
+  <h3>🗑 Usunąć?</h3>
+  <div id="usunOpis"></div>
+  <button class="wide bFix" id="usunTak" onclick="usun()">Tak, usuń</button>
+  <button class="wide" onclick="zamknij('mUsun')">✖ Anuluj – nic nie zmieniaj</button>
+</div></div>
+
+<div class="modal" id="mPocz"><div class="mc">
+  <h3>⚖️ Saldo początkowe</h3>
+  <div class="muted" id="poczKto"></div>
+  <div class="legend">Stan uzgodniony na 01.10.2026. Zapisuje się w wierszu ZALEGŁE w tabeli, a wszystkie salda przeliczają się same.</div>
+  <div class="lbl">Co?</div>
+  <select id="poczOpak"></select>
+  <div class="lbl">Kto komu?</div>
+  <div class="g2">
+    <button class="dir out on" id="poczPlus" onclick="poczZnak(1)">+ ma nasze</button>
+    <button class="dir in" id="poczMinus" onclick="poczZnak(-1)">− mamy jego</button>
+  </div>
+  <div class="lbl">Ile sztuk?</div>
+  <input type="number" inputmode="numeric" pattern="[0-9]*" id="poczIle" class="qty" placeholder="0">
+  <div class="g2" style="margin-top:14px">
+    <button class="opt" onclick="zamknij('mPocz')">Anuluj</button>
+    <button class="opt on" onclick="zapiszPocz()">Zapisz</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mPin"><div class="mc">
+  <h3>🔒 Podaj PIN</h3>
+  <div class="muted" id="pinKto"></div>
+  <input type="password" inputmode="numeric" pattern="[0-9]*" id="pinPole" class="qty" autocomplete="off">
+  <div class="g2" style="margin-top:14px">
+    <button class="opt" onclick="zamknij('mPin')">Anuluj</button>
+    <button class="opt on" onclick="sprawdzPinKlik()">OK</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mDup"><div class="mc">
+  <h3 id="dupTytul">⚠️ Dziś już jest wpis</h3>
+  <div id="dupOpis"></div>
+  <button class="wide bAdd" id="dupDodaj" onclick="zapisz('dodaj')"></button>
+  <button class="wide bFix" id="dupZastap" onclick="zapisz('zastap')"></button>
+  <button class="wide" onclick="zamknij('mDup')">✖ Anuluj – nic nie zmieniaj</button>
+</div></div>
+
+<div class="modal" id="mEdit"><div class="mc">
+  <h3>✏️ Korekta</h3>
+  <div class="muted" id="eOpis"></div>
+  <div class="lbl">Ma być (sztuk)</div>
+  <input type="number" inputmode="numeric" pattern="[0-9]*" id="eIlosc" class="qty">
+  <div class="g2" style="margin-top:14px">
+    <button class="opt" onclick="zamknij('mEdit')">Anuluj</button>
+    <button class="opt on" onclick="zapiszEdycje()">Zapisz</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mAdd"><div class="mc">
+  <h3 id="addTytul">Nowy</h3>
+  <input type="text" id="addNazwa" placeholder="Nazwa...">
+  <div class="legend">W tabeli bieżącego miesiąca pojawi się nowa para kolumn dla tego podmiotu.</div>
+  <div class="g2" style="margin-top:10px">
+    <button class="opt" onclick="zamknij('mAdd')">Anuluj</button>
+    <button class="opt on" onclick="zapiszNowy()">Dodaj</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mPdf"><div class="mc">
+  <h3>📄 Raport PDF</h3>
+  <div class="lbl">Okres</div>
+  <select id="pdfOkres"><option value="miesiac">Bieżący miesiąc</option><option value="poprzedni">Poprzedni miesiąc</option><option value="tydzien">Ostatnie 7 dni</option></select>
+  <div class="lbl">Podmioty</div>
+  <select id="pdfFiltr"><option value="Wszyscy">Wszyscy</option><option value="Dostawca">Tylko dostawcy</option><option value="Kierowca">Tylko kierowcy</option></select>
+  <div class="g2" style="margin-top:14px">
+    <button class="opt" onclick="zamknij('mPdf')">Anuluj</button>
+    <button class="opt on" id="btnPdf" onclick="pobierzPdf()">Pobierz</button>
+  </div>
+</div></div>
+
+<script>
+/* ===== MARMAX: polaczenie ze starymi ekranami magazynu =====
+ * Stare ekrany wolaja google.script.run.funkcja(...). Tutaj te wywolania ida do Supabase: public.api(f, a, kto, pin).
+ * Osoba i PIN pochodza z logowania na ekranie startowym (index.html). Bez logowania - powrot na start.
+ */
+var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
+var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
+var SESJA = null;
+try { SESJA = JSON.parse(localStorage.getItem('e2_auth') || 'null'); } catch (e) {}
+if (!SESJA || !SESJA.kierowca || !SESJA.pin) { location.replace('./'); }
+
+function sbApi(f, a) {
+  return fetch(SB_URL + '/rest/v1/rpc/api', {
+    method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ f: f, a: a || [], kto: SESJA ? SESJA.kierowca : '', pin: SESJA ? SESJA.pin : '' })
+  }).then(function (r) {
+    if (!r.ok) throw new Error('Serwer odpowiedział błędem (' + r.status + ').');
+    return r.json();
+  }).then(function (j) {
+    if (j && j.auth) { // PIN zmieniony, konto zablokowane albo czeka - wracamy do logowania
+      try { localStorage.removeItem('e2_auth'); } catch (e) {}
+      alert(j.message || 'Zaloguj się ponownie.');
+      location.replace('./');
+      throw new Error(j.message || 'Wymagane logowanie');
+    }
+    return j;
+  });
+}
+
+// PDF-y sklada telefon (HTML w nowym oknie + drukuj / zapisz jako PDF / udostepnij)
+var PDF_FUNKCJE = { raportZamowienPDF: 1, raportCennikPDF: 1, generujRaportPDF: 1 };
+function pdfOkno(w, html, nazwa) {
+  var tytul = String(nazwa || 'MARMAX').replace(/\.pdf$/i, '');
+  var strona = html.replace('<head>', '<head><title>' + tytul + '</title><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<style>@page{size:A4;margin:12mm}@media print{.nieDrukuj{display:none}}body{margin:0 auto;max-width:800px}</style>');
+  strona = strona.replace('<body', '<body onload="setTimeout(function(){window.print()},500)"');
+  strona = strona.replace(/(<body[^>]*>)/, '$1<div class="nieDrukuj" style="font-family:sans-serif;background:#fef3c7;padding:10px;margin-bottom:10px;border-radius:8px">' +
+    'Aby zapisać PDF: <b>Drukuj → Zapisz jako PDF</b> (albo Udostępnij). <button onclick="window.print()">Drukuj / PDF</button></div>');
+  if (w && !w.closed) { w.document.open(); w.document.write(strona); w.document.close(); return; }
+  var a = document.createElement('a'); // gdy przegladarka zablokowala okno
+  a.href = URL.createObjectURL(new Blob([strona], { type: 'text/html' })); a.target = '_blank';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function gsWywolaj(nazwa, args, ok, blad) {
+  if (PDF_FUNKCJE[nazwa]) {
+    var w = null;
+    try { w = window.open('', '_blank'); if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Przygotowuję PDF…</p>'); } catch (e) {}
+    pdfZbuduj(nazwa, args[0] || {}).then(function (r) {
+      pdfOkno(w, r.html, r.nazwa);
+      if (ok) ok({ druk: true, nazwa: r.nazwa });
+    }).catch(function (e) { try { if (w) w.close(); } catch (x) {} if (blad) blad(e); });
+    return;
+  }
+  sbApi(nazwa, args).then(function (r) { if (ok) ok(r); }).catch(function (e) { if (blad) blad(e); });
+}
+
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', {
+  get: function () {
+    var ok = null, blad = null, p;
+    p = new Proxy({}, {
+      get: function (t, nazwa) {
+        if (nazwa === 'withSuccessHandler') return function (f) { ok = f; return p; };
+        if (nazwa === 'withFailureHandler') return function (f) { blad = f; return p; };
+        if (nazwa === 'withUserObject') return function () { return p; };
+        return function () { gsWywolaj(String(nazwa), [].slice.call(arguments), ok, blad); };
+      }
+    });
+    return p;
+  }
+});
+
+/* ---------- narzedzia z serwera (Apps Script) potrzebne do PDF ---------- */
+var TZ = 'Europe/Warsaw';
+var Utilities = {
+  formatDate: function (d, tz, wz) {
+    var c = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+      .formatToParts(d).forEach(function (x) { c[x.type] = x.value; });
+    if (c.hour === '24') c.hour = '00';
+    return wz.replace('yyyy', c.year).replace('MM', c.month).replace('dd', c.day).replace('HH', c.hour).replace('mm', c.minute).replace('ss', c.second);
+  }
+};
+
+/* ---------- PDF ---------- */
+function esc_(s) {
+  return String(s === null || s === undefined ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function norm_(s) {
+  return (s === null || s === undefined ? "" : String(s)).toUpperCase()
+    .replace(/Ł/g, "L").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+
+function cofnij_(iso, ileDni) {
+  return new Date(Date.UTC(parseInt(iso.substring(0, 4), 10), parseInt(iso.substring(5, 7), 10) - 1, parseInt(iso.substring(8, 10), 10)) - ileDni * 86400000).toISOString().substring(0, 10);
+}
+
+function znakSalda_(typ) { return typ === "Kierowca" ? -1 : 1; }
+
+function zamknietyTydzien_(dzis) {
+  var dzien = new Date(Date.UTC(parseInt(dzis.substring(0, 4), 10), parseInt(dzis.substring(5, 7), 10) - 1,
+    parseInt(dzis.substring(8, 10), 10))).getUTCDay();
+  var odPoniedzialku = (dzien + 6) % 7; // pon = 0 ... niedz = 6
+  return { od: cofnij_(dzis, odPoniedzialku + 7), doo: cofnij_(dzis, odPoniedzialku + 1) };
+}
+
+function zamPdfPodglad_(poz, uwD, dataTxt, dzienTyg, teraz, lb) {
+  var grupy = [], mapa = {};
+  poz.forEach(function (z) { if (!mapa[z.dostawca]) { mapa[z.dostawca] = []; grupy.push(z.dostawca); } mapa[z.dostawca].push(z); });
+  var td = "padding:3px 6px;border-bottom:1px solid #eef2f7;", tdr = td + "text-align:right;white-space:nowrap;font-weight:bold;";
+  var tresc = "";
+  grupy.forEach(function (g) {
+    var u = uwD[g] || {}, w = "";
+    mapa[g].forEach(function (z) {
+      w += "<tr><td style=\"" + td + "\">" + esc_(z.towar) + (z.uwagi ? " <span style=\"color:#b45309;\">– " + esc_(z.uwagi) + "</span>" : "") + "</td>" +
+        "<td style=\"" + tdr + "\">" + lb(z.ilosc) + " " + esc_(z.jedn) + "</td></tr>";
+    });
+    tresc += "<div style=\"margin-top:12px;\">" +
+      "<div style=\"background:#1e3a8a;color:#ffffff;padding:5px 8px;font-weight:bold;font-size:12px;\">" + esc_(g) +
+      " <span style=\"font-weight:normal;font-size:10px;\">(" + mapa[g].length + " poz.)</span></div>" +
+      (u.zam ? "<div style=\"padding:4px 8px;background:#eff6ff;color:#1e3a8a;\"><b>Uwagi:</b> " + esc_(u.zam) + "</div>" : "") +
+      "<table style=\"width:100%;border-collapse:collapse;\">" + w + "</table></div>";
+  });
+  if (!poz.length) tresc = "<p style=\"margin-top:20px;color:#64748b;\">Brak zamówień na ten dzień.</p>";
+  return "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head>" +
+    "<body style=\"font-family:Helvetica,Arial,sans-serif;color:#1e293b;font-size:11px;\">" +
+    "<table style=\"width:100%;\"><tr>" + "<td style=\"width:62px;vertical-align:middle;padding:0 10px 0 0;\">" + (ZAM_LOGO ? "<img src=\"" + ZAM_LOGO + "\" style=\"width:56px;height:56px;\">" : "") + "</td>" +
+    "<td style=\"vertical-align:middle;\">" +
+    "<div style=\"font-size:20px;font-weight:bold;color:#1e3a8a;\">Dostawy – " + dzienTyg + " " + dataTxt + "</div>" +
+    "<div style=\"color:#64748b;margin-top:2px;\">" + grupy.length + " dostawców · " + poz.length + " pozycji · stan na " +
+    Utilities.formatDate(teraz, TZ, "dd.MM HH:mm") + "</div></td></tr></table>" + tresc + "</body></html>";
+}
+
+function zamPdfZamowienie_(dost, poz, u, dataTxt, dzienTyg, teraz, kto, lb) {
+  u = u || {};
+  var td = "padding:7px 8px;border-bottom:1px solid #e2e8f0;", tdr = td + "text-align:right;white-space:nowrap;";
+  var th = "background:#1e293b;color:#ffffff;padding:7px 8px;text-align:left;font-size:10px;", thr = th + "text-align:right;";
+  var wiersze = "", maUwagi = poz.some(function (z) { return z.uwagi; });
+  poz.forEach(function (z, i) {
+    wiersze += "<tr style=\"background:" + (i % 2 ? "#ffffff" : "#f8fafc") + ";\">" +
+      "<td style=\"" + td + "color:#64748b;width:28px;\">" + (i + 1) + "</td>" +
+      "<td style=\"" + td + "font-weight:bold;\">" + esc_(z.towar) + "</td>" +
+      "<td style=\"" + tdr + "font-weight:bold;\">" + lb(z.ilosc) + "</td>" +
+      "<td style=\"" + td + "\">" + esc_(z.jedn) + "</td>" +
+      (maUwagi ? "<td style=\"" + td + "color:#475569;\">" + esc_(z.uwagi) + "</td>" : "") + "</tr>";
+  });
+  var nr = "ZAM/" + dataTxt.substring(6, 10) + dataTxt.substring(3, 5) + dataTxt.substring(0, 2) + "/" +
+    String(dost).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "").substring(0, 10).toUpperCase();
+  var firma = "<b style=\"font-size:13px;\">" + esc_(ZAM_FIRMA) + "</b>" + ZAM_FIRMA_DANE.map(function (l) { return "<br>" + esc_(l); }).join("");
+  return "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head>" +
+    "<body style=\"font-family:Helvetica,Arial,sans-serif;color:#1e293b;font-size:11px;\">" +
+    "<table style=\"width:100%;border-bottom:3px solid #2563eb;\"><tr>" +
+    "<td style=\"width:62px;vertical-align:middle;padding:0 10px 6px 0;\">" + (ZAM_LOGO ? "<img src=\"" + ZAM_LOGO + "\" style=\"width:56px;height:56px;\">" : "") + "</td>" +
+    "<td style=\"vertical-align:bottom;padding-bottom:6px;\"><div style=\"font-size:24px;font-weight:bold;color:#1e3a8a;letter-spacing:1px;\">ZAMÓWIENIE</div>" +
+    "<div style=\"color:#64748b;\">nr " + esc_(nr) + "</div></td>" +
+    "<td style=\"text-align:right;vertical-align:bottom;padding-bottom:6px;color:#475569;\">Data zamówienia: <b>" +
+    Utilities.formatDate(teraz, TZ, "dd.MM.yyyy") + "</b></td></tr></table>" +
+    "<table style=\"width:100%;margin-top:12px;\"><tr>" +
+    "<td style=\"width:50%;vertical-align:top;\"><div style=\"color:#64748b;font-size:9px;text-transform:uppercase;\">Zamawiający</div>" + firma +
+    (kto ? "<br>Osoba zamawiająca: " + esc_(kto) : "") + "</td>" +
+    "<td style=\"width:50%;vertical-align:top;\"><div style=\"color:#64748b;font-size:9px;text-transform:uppercase;\">Dostawca</div>" +
+    "<b style=\"font-size:13px;\">" + esc_(dost) + "</b></td></tr></table>" +
+    "<div style=\"margin-top:12px;padding:9px 12px;background:#eff6ff;border-left:4px solid #2563eb;font-size:13px;\">" +
+    "Termin dostawy: <b>" + dzienTyg + ", " + dataTxt + "</b></div>" +
+    "<table style=\"width:100%;border-collapse:collapse;margin-top:12px;\"><tr><th style=\"" + th + "\">Lp</th><th style=\"" + th + "\">Towar</th>" +
+    "<th style=\"" + thr + "\">Ilość</th><th style=\"" + th + "\">J.m.</th>" + (maUwagi ? "<th style=\"" + th + "\">Uwagi</th>" : "") + "</tr>" +
+    wiersze + "</table>" +
+    "<div style=\"margin-top:6px;color:#64748b;\">Razem pozycji: <b>" + poz.length + "</b></div>" +
+    "<p style=\"margin-top:18px;\">Prosimy o potwierdzenie przyjęcia zamówienia oraz informację o ewentualnych brakach.</p>" +
+    "<p style=\"margin-top:4px;\">Dziękujemy,<br><b>" + esc_(ZAM_FIRMA) + "</b>" + (kto ? "<br>" + esc_(kto) : "") + "</p>" +
+    "</body></html>";
+}
+
+function cenZaokr_(v) {
+  var f = Math.floor(v), best = null;
+  [f - 0.01, f + 0.49, f + 0.99].forEach(function (x) {
+    if (x <= 0) return;
+    var dx = Math.abs(x - v), db = best === null ? Infinity : Math.abs(best - v);
+    if (dx < db - 1e-9 || (Math.abs(dx - db) < 1e-9 && x > best)) best = x;
+  });
+  return Math.round((best === null ? v : best) * 100) / 100;
+}
+
+function cenLicz_(zakup, marza, zaokr) {
+  var v = Math.round(zakup * (1 + marza / 100) * 100) / 100;
+  return zaokr ? cenZaokr_(v) : v;
+}
+
+var KOLEJNOSC_OPAK = ["Pojemniki E2", "Palety H1", "Palety EURO", "Palety HEP", "Palety (bez typu)"];
+
+var ZAM_FIRMA = "F.H.U. \"MARMAX\" Marcin Zabrocki";
+
+var ZAM_FIRMA_DANE = ["ul. Starogardzka 20, 83-010 Straszyn", "NIP: 583-125-20-08"];
+
+
+var ZAM_LOGO = "data:image/jpeg;base64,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zAf9M/Mb2r9df2fP+CMngPwzLba/+0R4hbxZeRkOdJ0sva6cCOqy3BC3Ey/7oh98igD8c/BPwz/ak/bx+J9xqNkL/wAY6zcOq32sX7lbGyjPIEsxHlwooJKQxjOMiOM9K/pB/Y1/4J6fC39lS1h8T3xTxX8QpY8TavPGBHa7xh47GI58pcfKZDmRxnlVOwfcPg/wZ4S+H/h608J+BtGtNB0axXbDaWUKQQoO5CIAMnqT1J5JJrpqACiiigAooooAKKKKACiiigD/0/38ooooAKKKKACiiigAooooAKKKKAM7VdI0nXbGXS9bsoNQs5hiSC4jWWJx6MjgqfxFfKnjP9gj9jvx5I8uvfCrR4ZJCSzackmlkk9TmxeDn3r68ooA/MPVv+CRP7Gmouz2el6xpYJyFttUlYD2HniU/maxIf8Agjn+yHE+95fEcoz91tRiA/8AHbcH9a/VeigD87vDv/BK79ibQHWafwTPrEicg32qXrjPukc0aH6FSK+rPAH7O3wH+FjxzfDz4f6HoFxHjFxa2EKXPHTM+0yn8Wr2WigAooooAKKKKACiiigAooooAKKKKACiiigD/9T9/KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=";
+
+
+var CEN_MARZE = [6, 10, 15, 20];
+
+function raportCennikPDF_(d, POZ, D99) {
+  d = d || {};
+  var marza = CEN_MARZE.indexOf(Number(d.marza)) >= 0 ? Number(d.marza) : 10, zaokr = D99;
+  var poz = POZ, teraz = new Date(), sekcje = [], mapa = {};
+  poz.forEach(function (p) {
+    if (!mapa[p.sekcja]) { mapa[p.sekcja] = { nazwa: p.sekcja, kat: [], km: {} }; sekcje.push(mapa[p.sekcja]); }
+    var s = mapa[p.sekcja];
+    if (!s.km[p.kategoria]) { s.km[p.kategoria] = { nazwa: p.kategoria, poz: [] }; s.kat.push(s.km[p.kategoria]); }
+    s.km[p.kategoria].poz.push(p);
+  });
+  function zl(n) { return n.toFixed(2).replace(".", ","); }
+  function cenaP(p) { return p.marzowa && p.zakup !== null && p.zakup > 0 ? cenLicz_(p.zakup, marza, zaokr) : p.cena; }
+  function blok(k) {
+    var h = "<div style=\"color:#d91f26;font-weight:bold;font-size:10px;border-bottom:1.5px solid #d91f26;margin:10px 0 2px 0;padding-bottom:1px;\">" + esc_(k.nazwa) + "</div>" +
+      "<table style=\"width:100%;border-collapse:collapse;\">";
+    k.poz.forEach(function (p) {
+      var c = cenaP(p), brak = !p.dostepny || c === null, kol = brak ? "#a3a3a3" : "#1c1c1c";
+      h += "<tr><td style=\"padding:1.5px 0;border-bottom:0.5px solid #d4d4d4;font-size:8.5px;color:" + kol + ";\">" + esc_(p.nazwa) + "</td>" +
+        "<td style=\"padding:1.5px 0;border-bottom:0.5px solid #d4d4d4;font-size:8.5px;text-align:right;white-space:nowrap;font-weight:bold;color:" + kol + ";\">" +
+        (brak ? "—" : zl(c) + (p.jedn === "szt" ? " / szt." : "")) + "</td></tr>";
+    });
+    return h + "</table>";
+  }
+  var tresc = "";
+  sekcje.forEach(function (s) {
+    var suma = 0, lewa = [], prawa = [], licz = 0;
+    s.kat.forEach(function (k) { suma += k.poz.length + 2; });
+    s.kat.forEach(function (k) { (licz < suma / 2 ? lewa : prawa).push(k); licz += k.poz.length + 2; });
+    tresc += "<div style=\"background:#111111;color:#ffffff;font-weight:bold;font-size:11px;padding:4px 6px;margin-top:14px;\">" + esc_(s.nazwa) +
+      "<span style=\"float:right;font-weight:normal;font-size:8px;color:#bbbbbb;\">cena zł</span></div>" +
+      "<table style=\"width:100%;border-collapse:collapse;\"><tr><td style=\"width:48%;vertical-align:top;\">" + lewa.map(blok).join("") +
+      "</td><td style=\"width:4%;\"></td><td style=\"width:48%;vertical-align:top;\">" + prawa.map(blok).join("") + "</td></tr></table>";
+  });
+  var html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head><body style=\"font-family:Helvetica,Arial,sans-serif;color:#1c1c1c;font-size:9px;\">" +
+    "<table style=\"width:100%;\"><tr><td style=\"width:90px;vertical-align:top;\">" + (ZAM_LOGO ? "<img src=\"" + ZAM_LOGO + "\" style=\"width:80px;height:80px;\">" : "") + "</td>" +
+    "<td style=\"vertical-align:top;\"><div style=\"font-size:22px;font-weight:bold;text-align:right;\">CENNIK</div>" +
+    "<div style=\"font-weight:bold;font-size:10px;margin-top:6px;\">FHU MARMAX MARCIN ZABROCKI</div>" +
+    "<div style=\"color:#444444;margin-top:3px;\">83-010 Straszyn, ul. Starogardzka 20</div>" +
+    "<div style=\"color:#444444;margin-top:2px;\">tel. 501-495-933</div>" +
+    "<div style=\"color:#444444;margin-top:2px;\">e-mail: fhu.marmax@gmail.com</div>" +
+    "<div style=\"text-align:right;margin-top:4px;\"><span style=\"color:#d91f26;font-weight:bold;\">na dzień: </span>" +
+    "<span style=\"background:#d91f26;color:#ffffff;font-weight:bold;padding:3px 8px;\">" + Utilities.formatDate(teraz, TZ, "dd.MM.yyyy") + "</span></div></td></tr></table>" +
+    tresc +
+    "<div style=\"margin-top:16px;font-size:8px;color:#444444;\"><b>WAŻNE.</b> Ceny obowiązują na dany dzień. Możliwa zmiana ceny w przypadku zmiany ceny surowca.<br>„—” = chwilowo niedostępne / cena na zapytanie.</div>" +
+    "</body></html>";
+  return { nazwa: "Cennik_MARMAX_" + Utilities.formatDate(teraz, TZ, "dd-MM-yyyy") + ".pdf", html: html };
+}
+
+function generujRaportPDF_(opcje, DANE) {
+  var ruchy = DANE.ruchy;
+  var teraz = new Date(), dzis = Utilities.formatDate(teraz, TZ, "yyyy-MM-dd");
+  var y = parseInt(dzis.substring(0, 4), 10), m = parseInt(dzis.substring(5, 7), 10);
+  function d2(n) { return (n < 10 ? "0" : "") + n; }
+  function zn(n) { return (n > 0 ? "+" : "") + n; }
+  var od, doo = dzis, tytul;
+  if (opcje.okres === "tydzien") {
+    od = cofnij_(dzis, 6);
+    tytul = "Ostatnie 7 dni";
+  } else if (opcje.okres === "tydzien_zamkniety") {
+    var tz7 = zamknietyTydzien_(dzis);
+    od = tz7.od; doo = tz7.doo;
+    tytul = "Poprzedni tydzień (pon - niedz)";
+  } else if (opcje.okres === "poprzedni") {
+    if (m === 1) { y -= 1; m = 12; } else m -= 1;
+    od = y + "-" + d2(m) + "-01";
+    doo = y + "-" + d2(m) + "-" + d2(new Date(Date.UTC(y, m, 0)).getUTCDate());
+    tytul = "Poprzedni miesiąc";
+  } else {
+    od = y + "-" + d2(m) + "-01";
+    tytul = "Bieżący miesiąc";
+  }
+  var filtr = opcje.filtrPodmiotu || "Wszyscy", mapa = {}, lista = [];
+  function wez(typ, podmiot, opak) {
+    var k = typ + "|" + norm_(podmiot) + "|" + opak;
+    if (!mapa[k]) { mapa[k] = { typ: typ, podmiot: podmiot, opak: opak, prz: 0, wyd: 0, okres: 0, saldo: 0 }; lista.push(mapa[k]); }
+    return mapa[k];
+  }
+  ruchy.forEach(function (r) {
+    if (r.data > doo || (filtr !== "Wszyscy" && r.typ !== filtr)) return;
+    var s = wez(r.typ, r.podmiot, r.opak), zmiana = znakSalda_(r.typ) * (r.wyd - r.prz);
+    s.saldo += zmiana; // saldo narastajaco od 10.2026 do konca okresu
+    if (r.data >= od) { s.prz += r.prz; s.wyd += r.wyd; s.okres += zmiana; } // saldo samego okresu
+  });
+  var pocz = DANE.poczMapa; // saldo poczatkowe (stan na 01.10.2026)
+  Object.keys(pocz).forEach(function (k) {
+    var p = pocz[k];
+    if (p.v && (filtr === "Wszyscy" || p.typ === filtr)) wez(p.typ, p.podmiot, p.opak).saldo += p.v;
+  });
+  lista = lista.filter(function (s) { return s.prz || s.wyd || s.saldo; });
+  lista.sort(function (a, b) {
+    if (a.typ !== b.typ) return a.typ === "Dostawca" ? -1 : 1;
+    if (a.podmiot !== b.podmiot) return a.podmiot < b.podmiot ? -1 : 1;
+    return KOLEJNOSC_OPAK.indexOf(a.opak) - KOLEJNOSC_OPAK.indexOf(b.opak);
+  });
+
+  var td = "padding:6px 8px;border-bottom:1px solid #e2e8f0;", tdr = td + "text-align:right;";
+  function kolor(n) { return n > 0 ? "#15803d" : (n < 0 ? "#b91c1c" : "#475569"); }
+  var wiersze = "", sumy = {}, klucze = [];
+  lista.forEach(function (s, i) {
+    var ks = (s.typ === "Dostawca" ? "Dostawcy" : "Kierowcy") + " - " + s.opak;
+    if (!sumy[ks]) { sumy[ks] = { prz: 0, wyd: 0, okres: 0, saldo: 0 }; klucze.push(ks); }
+    sumy[ks].prz += s.prz; sumy[ks].wyd += s.wyd; sumy[ks].okres += s.okres; sumy[ks].saldo += s.saldo;
+    wiersze += "<tr style=\"background:" + (i % 2 ? "#ffffff" : "#f8fafc") + ";\">" +
+      "<td style=\"" + td + "font-weight:bold;\">" + esc_(s.podmiot) + "</td>" +
+      "<td style=\"" + td + "color:#64748b;\">" + esc_(s.typ) + "</td>" +
+      "<td style=\"" + td + "\">" + esc_(s.opak) + "</td>" +
+      "<td style=\"" + tdr + "\">" + s.prz + "</td>" +
+      "<td style=\"" + tdr + "\">" + s.wyd + "</td>" +
+      "<td style=\"" + tdr + "font-weight:bold;color:" + kolor(s.okres) + ";\">" + zn(s.okres) + "</td>" +
+      "<td style=\"" + tdr + "font-weight:bold;color:" + kolor(s.saldo) + ";\">" + zn(s.saldo) + "</td></tr>";
+  });
+  var podsum = "";
+  klucze.forEach(function (ks) {
+    podsum += "<tr><td style=\"" + td + "font-weight:bold;\">" + esc_(ks) + "</td><td style=\"" + tdr + "\">" + sumy[ks].prz +
+      "</td><td style=\"" + tdr + "\">" + sumy[ks].wyd + "</td><td style=\"" + tdr + "font-weight:bold;\">" + zn(sumy[ks].okres) +
+      "</td><td style=\"" + tdr + "font-weight:bold;\">" + zn(sumy[ks].saldo) + "</td></tr>";
+  });
+  var th = "background:#1e293b;color:#ffffff;padding:7px 8px;text-align:left;font-size:10px;", thr = th + "text-align:right;";
+  var naglowki = "<th style=\"" + thr + "\">Przyjęte w okresie</th><th style=\"" + thr + "\">Wydane w okresie</th>" +
+    "<th style=\"" + thr + "\">Saldo okresu</th><th style=\"" + thr + "\">Saldo od 10.2026</th>";
+  var html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head>" +
+    "<body style=\"font-family:Helvetica,Arial,sans-serif;color:#1e293b;font-size:11px;\">" +
+    "<table style=\"width:100%;border-bottom:2px solid #2563eb;\"><tr>" +
+    "<td><div style=\"font-size:18px;font-weight:bold;color:#1e3a8a;\">RAPORT ROZLICZENIA OPAKOWAŃ</div>" +
+    "<div style=\"color:#64748b;\">Okres: <b>" + esc_(tytul) + " (" + od + " - " + doo + ")</b> | Podmioty: <b>" + esc_(filtr) + "</b></div></td>" +
+    "<td style=\"text-align:right;color:#64748b;\">Wygenerowano: " + Utilities.formatDate(teraz, TZ, "yyyy-MM-dd HH:mm") +
+    "<br>Sporządził: " + esc_(opcje.magazynier || "Magazyn") + "</td></tr></table>" +
+    "<p style=\"margin:10px 0 4px 0;font-weight:bold;\">Podsumowanie</p>" +
+    "<table style=\"width:75%;border-collapse:collapse;\"><tr><th style=\"" + th + "\">Grupa</th>" + naglowki + "</tr>" + podsum + "</table>" +
+    "<p style=\"margin:14px 0 4px 0;font-weight:bold;\">Szczegóły</p>" +
+    "<table style=\"width:100%;border-collapse:collapse;\"><tr><th style=\"" + th + "\">Podmiot</th><th style=\"" + th + "\">Typ</th><th style=\"" + th + "\">Nośnik</th>" +
+    naglowki + "</tr>" + wiersze + "</table>" +
+    "<p style=\"color:#64748b;margin-top:8px;\">Saldo okresu liczy tylko ruch z wybranego okresu. Saldo od 10.2026 = saldo początkowe (na 01.10.2026) + cały ruch do końca okresu.<br>" +
+    "Dostawcy: oddane minus przywiezione (plus = dostawca ma nasze opakowania, minus = my mamy jego). " +
+    "Kierowcy: przywiezione minus wywiezione (minus = kierowca nie zwrócił wszystkiego).</p>" +
+    "<table style=\"width:100%;margin-top:40px;\"><tr><td style=\"width:50%;color:#64748b;\">.............................................<br>Podpis magazyniera</td>" +
+    "<td style=\"text-align:right;color:#64748b;\">.............................................<br>Podpis kierownika magazynu</td></tr></table>" +
+    "</body></html>";
+  return { nazwa: "Raport_opakowan_" + od + "_" + doo + ".pdf", html: html };
+}
+
+
+// Zamowienia: ta sama logika co raportZamowienPDF na serwerze, dane dnia z Supabase
+function raportZamowien_(d, R) {
+  var teraz = new Date(), data = R.data, filtr = String(d.dostawca || '').trim();
+  var poz = (R.pozycje || []).filter(function (z) { return z.data === data && (!filtr || z.dostawca === filtr); });
+  poz.sort(function (a, b) { return a.dostawca !== b.dostawca ? (a.dostawca < b.dostawca ? -1 : 1) : a.row - b.row; });
+  var uwD = R.uwagiDost || {};
+  var DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+  var dzienTyg = DNI[new Date(Date.UTC(+data.substring(0, 4), +data.substring(5, 7) - 1, +data.substring(8, 10))).getUTCDay()];
+  var dataTxt = data.substring(8, 10) + '.' + data.substring(5, 7) + '.' + data.substring(0, 4);
+  function lb(n) { return String(n).replace('.', ','); }
+  var html = filtr ? zamPdfZamowienie_(filtr, poz, uwD[filtr], dataTxt, dzienTyg, teraz, d.kto, lb) : zamPdfPodglad_(poz, uwD, dataTxt, dzienTyg, teraz, lb);
+  var bezPl = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^\w-]+/g, '_'); };
+  return { nazwa: filtr ? 'Zamowienie_' + bezPl(filtr) + '_' + data + '.pdf' : 'Dostawy_' + data + '.pdf', html: html };
+}
+
+function pdfZbuduj(nazwa, d) {
+  if (nazwa === 'raportZamowienPDF') return sbApi('pobierzZamowienia', [d.data || '', false]).then(function (R) { return raportZamowien_(d, R); });
+  if (nazwa === 'raportCennikPDF') return sbApi('pobierzCennik', [{}]).then(function (R) {
+    if (!R || R.status !== 'OK') throw new Error((R && R.message) || 'Brak dostępu do cennika.');
+    return raportCennikPDF_(d, R.cennik.pozycje, R.cennik.do99);
+  });
+  if (nazwa === 'generujRaportPDF') return sbApi('raportDane', []).then(function (R) {
+    if (!R || !R.ruchy) throw new Error((R && R.message) || 'Brak dostępu do raportu.');
+    var mapa = {};
+    (R.pocz || []).forEach(function (p, i) { mapa['p' + i] = { typ: p.typ, podmiot: p.podmiot, opak: p.opak, v: p.v }; });
+    return generujRaportPDF_(d, { ruchy: R.ruchy, poczMapa: mapa });
+  });
+  return Promise.reject(new Error('Nieznany PDF'));
+}
+
+</script>
+<script>
+var WERSJA = '6.0';
+var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
+var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
+var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function N(s) { return String(s || '').toUpperCase().trim(); }
+function kr(o) { return String(o).replace('Pojemniki ', '').replace('Palety (bez typu)', 'Palety ?').replace('Palety ', ''); }
+function zn(n) { return (n > 0 ? '+' : '') + n; }
+function kl(n) { return n > 0 ? 'plus' : (n < 0 ? 'minus' : 'zero'); }
+// Slowa zgodne z naglowkami w arkuszach
+function et(typ, przyj) { return przyj ? 'PRZYWIÓZŁ' : (typ === 'Kierowca' ? 'WYWIÓZŁ' : 'ODDANO'); }
+function opisRuchu(typ, przyj) {
+  if (typ === 'Kierowca') return przyj ? 'zwrócił na magazyn' : 'zabrał w trasę';
+  return przyj ? 'dostawca przywiózł do nas' : 'oddaliśmy dostawcy';
+}
+
+function toast(msg, ok) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.style.background = ok ? 'rgba(5,150,105,.97)' : 'rgba(220,38,38,.97)';
+  t.style.display = 'block';
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { t.style.display = 'none'; }, ok ? 3200 : 5000);
+}
+function pokaz(id) { $(id).style.display = 'flex'; }
+function zamknij(id) { $(id).style.display = 'none'; }
+function modalOtwarty() {
+  var m = document.querySelectorAll('.modal');
+  for (var i = 0; i < m.length; i++) if (m[i].style.display === 'flex') return true;
+  return false;
+}
+function odblokuj() {
+  S.zajety = false;
+  var b = $('btnZapisz'); b.disabled = false; b.textContent = 'ZAPISZ';
+  var p = $('btnPdf'); p.disabled = false; p.textContent = 'Pobierz';
+}
+function srv(ok) {
+  return google.script.run
+    .withFailureHandler(function (e) { odblokuj(); toast('Błąd połączenia: ' + (e && e.message ? e.message : e), false); })
+    .withSuccessHandler(ok);
+}
+
+window.onload = function () {
+  srv(function (st) { ustaw(st); login(); }).pobierzStan();
+  setInterval(odswiez, 30000);
+  $('hBody').onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-i]') : null;
+    if (b) otworzEdycje(parseInt(b.getAttribute('data-i'), 10), b.getAttribute('data-p') === '1');
+  };
+};
+
+function odswiez() {
+  if (S.zajety || modalOtwarty()) return;
+  google.script.run.withSuccessHandler(ustaw).pobierzStan();
+}
+
+function ustaw(st) {
+  if (!st || !st.salda) return;
+  D = st;
+  $('lblData').textContent = 'Dziś: ' + st.dzis;
+  wersjaApp(st);
+  renderLista(); renderDzis(); renderSalda();
+  if (S.widok === 'wpis') renderWpisInfo();
+  prawa();
+}
+
+// Nowa wersja na serwerze: zaslaniamy caly ekran i kazde dotkniecie wczytuje aplikacje od nowa.
+// Gdyby po odswiezeniu wersja nadal sie nie zgadzala, pokazujemy tylko pasek (zeby nie zablokowac pracy).
+function wersjaApp(st) {
+  var inna = st.wersja !== WERSJA, byl = '';
+  try { byl = localStorage.getItem('odsw_wersja') || ''; } catch (e) {}
+  var wymus = inna && byl !== st.wersja;
+  $('wymus').style.display = wymus ? 'flex' : 'none';
+  $('banner').style.display = inna && !wymus ? 'block' : 'none';
+}
+function zapamietajOdsw() { try { localStorage.setItem('odsw_wersja', D.wersja || ''); } catch (e) {} }
+
+/* ---------- osoba ---------- */
+function ustawOsobe(n, pin) {
+  S.user = n; S.pin = pin || '';
+  try { localStorage.setItem('magazynier_nazwisko', n); localStorage.setItem('magazynier_pin', S.pin); } catch (e) {}
+  $('btnUser').textContent = '👤 ' + n;
+  zamknij('mProfil'); zamknij('mPin');
+  prawa();
+  if (S.widok === 'hist') renderHist(H);
+}
+function pelne() { return D.magazynierzy.some(function (m) { return m.nazwisko === S.user && m.pelne; }); }
+// Przyciski tylko dla osob z pelnymi uprawnieniami (serwer i tak sprawdza to jeszcze raz)
+function prawa() {
+  var p = pelne();
+  $('btnPdfOpen').style.display = p ? '' : 'none';
+  $('btnUsun').style.display = p ? '' : 'none';
+  if (S.widok === 'hist') renderPocz();
+}
+function pytajPin(m) {
+  PINOS = m.nazwisko;
+  $('pinKto').textContent = m.nazwisko;
+  $('pinPole').value = '';
+  pokaz('mPin');
+  $('pinPole').focus();
+}
+function sprawdzPinKlik() {
+  var p = $('pinPole').value;
+  srv(function (res) { if (res && res.ok) ustawOsobe(PINOS, p); else toast('Błędny PIN.', false); }).sprawdzPin(PINOS, p);
+}
+function login() {
+  S.user = SESJA.kierowca; S.pin = SESJA.pin;
+  $('btnUser').textContent = '👤 ' + S.user;
+  prawa();
+}
+function pokazProfile() { location.href = './?menu=1'; } // przycisk z nazwiskiem = powrot do menu
+
+/* ---------- nawigacja ---------- */
+function widok(w) {
+  S.widok = w;
+  var mapa = { lista: 'vLista', dzis: 'vDzis', salda: 'vSalda', wpis: 'vWpis', hist: 'vHist' };
+  Object.keys(mapa).forEach(function (k) { $(mapa[k]).style.display = k === w ? 'block' : 'none'; });
+  var glowny = w === 'lista' || w === 'dzis' || w === 'salda';
+  $('tabs').style.display = glowny ? 'grid' : 'none';
+  $('tabLista').className = w === 'lista' ? 'on' : '';
+  $('tabDzis').className = w === 'dzis' ? 'on' : '';
+  $('tabSalda').className = w === 'salda' ? 'on' : '';
+  window.scrollTo(0, 0);
+}
+function kategoria(k) {
+  S.kat = k;
+  $('swD').className = k === 'Dostawca' ? 'on' : '';
+  $('swK').className = k === 'Kierowca' ? 'on' : '';
+  renderLista();
+}
+function saldaDla(typ, n) { return D.salda.filter(function (x) { return x.typPodmiotu === typ && N(x.podmiot) === N(n); }); }
+function dzisDla(typ, n) { return D.dzisiaj.filter(function (x) { return x.typ === typ && N(x.podmiot) === N(n); }); }
+function opisDnia(typ, x) {
+  var we = x.prz ? '<span class="tIn">⬇ przywiózł <b>' + x.prz + '</b></span>' : '';
+  var wy = x.wyd ? '<span class="tOut">⬆ ' + (typ === 'Kierowca' ? 'wywiózł' : 'oddano') + ' <b>' + x.wyd + '</b></span>' : '';
+  return '<span class="tCo">' + esc(kr(x.opak)) + '</span>' + (typ === 'Kierowca' ? wy + we : we + wy);
+}
+
+/* ---------- 1. lista ---------- */
+function renderLista() {
+  $('cntD').textContent = D.dostawcy.length;
+  $('cntK').textContent = D.kierowcy.length;
+  var q = N($('szukaj').value);
+  var items = (S.kat === 'Dostawca' ? D.dostawcy : D.kierowcy).filter(function (n) { return N(n).indexOf(q) >= 0; });
+  var box = $('lista'); box.innerHTML = '';
+  if (!items.length) { box.innerHTML = '<div class="empty">Brak wyników.</div>'; return; }
+  items.forEach(function (n) {
+    var s = saldaDla(S.kat, n).filter(function (x) { return x.opakowanie === 'Pojemniki E2' || x.saldo !== 0; });
+    var pills = s.map(function (x) { return '<span class="pill ' + kl(x.saldo) + '">' + esc(kr(x.opakowanie)) + ' ' + zn(x.saldo) + '</span>'; }).join('');
+    var dz = dzisDla(S.kat, n).filter(function (x) { return x.prz || x.wyd; });
+    var linia = dz.length
+      ? '<div class="today yes"><span class="tLbl">Dziś</span>' + dz.map(function (x) { return opisDnia(S.kat, x); }).join('') + '</div>'
+      : '<div class="today">Dziś: brak wpisu</div>';
+    var c = document.createElement('button');
+    c.className = 'card';
+    c.innerHTML = '<div class="cardL"><div class="name">' + esc(n) + '</div>' + linia + '</div><div class="pills">' + pills + '</div>';
+    c.onclick = function () { otworzWpis(n, S.kat); };
+    box.appendChild(c);
+  });
+}
+
+/* ---------- 2. dzis ---------- */
+function renderDzis() {
+  var lista = D.dzisiaj.filter(function (x) { return x.prz || x.wyd; });
+  $('cntDzis').textContent = lista.length;
+  var body = $('dzisBody'); body.innerHTML = '';
+  if (!lista.length) body.innerHTML = '<tr><td colspan="5" class="empty">Dziś jeszcze nic nie wpisano.</td></tr>';
+  ['Dostawca', 'Kierowca'].forEach(function (typ) {
+    var cz = lista.filter(function (x) { return x.typ === typ; });
+    if (!cz.length) return;
+    var sec = document.createElement('tr'); sec.className = 'sec';
+    sec.innerHTML = '<td colspan="5">' + (typ === 'Dostawca' ? 'Dostawcy' : 'Kierowcy') + '</td>';
+    body.appendChild(sec);
+    cz.forEach(function (x) {
+      var kto = [];
+      x.wpisy.forEach(function (w) { if (w.kto && kto.indexOf(w.kto) < 0) kto.push(w.kto); });
+      var tr = document.createElement('tr'); tr.className = 'klik';
+      tr.innerHTML = '<td><b>' + esc(x.podmiot) + '</b></td><td>' + esc(kr(x.opak)) + '</td>' +
+        '<td class="r num cin">' + (x.prz || '–') + '</td><td class="r num cout">' + (x.wyd || '–') + '</td>' +
+        '<td><small>' + (kto.length ? esc(kto.join(', ')) : 'arkusz') + '</small></td>';
+      tr.onclick = function () { otworzWpis(x.podmiot, x.typ); };
+      body.appendChild(tr);
+    });
+  });
+  var ot = D.otwarte || [], box = $('dzisOtwarte');
+  box.style.display = ot.length ? 'block' : 'none';
+  box.innerHTML = '<div class="lbl">🚚 Trasy bez wpisanego zwrotu (' + ot.length + ')</div>';
+  ot.forEach(function (o) {
+    var b = document.createElement('button');
+    b.className = 'wide';
+    b.style.marginTop = '6px';
+    b.innerHTML = '<b>' + esc(o.podmiot) + '</b> · ' + dataLadna(o.data) + ' · wywiózł ' + o.wyd + '<span class="hist">wpisz zwrot ›</span>';
+    b.onclick = function () { otworzWpis(o.podmiot, 'Kierowca', o); };
+    box.appendChild(b);
+  });
+  var brak = D.kierowcy.filter(function (n) { return !dzisDla('Kierowca', n).some(function (x) { return x.prz || x.wyd; }); });
+  $('dzisBrak').textContent = brak.length ? 'Kierowcy bez wpisu dziś: ' + brak.join(', ') : '';
+}
+
+/* ---------- 3. salda ---------- */
+function okres(btn) {
+  OKRES = btn.getAttribute('data-o');
+  var b = document.querySelectorAll('#okresy button');
+  for (var i = 0; i < b.length; i++) b[i].className = b[i] === btn ? 'on' : '';
+  renderSalda();
+}
+function renderSalda() {
+  var q = N($('szukajS').value), body = $('saldaBody'), h = '', ostatniTyp = '', mapa = {};
+  function P(x) { return OKRES ? (x[OKRES + '_p'] || 0) : x.przyjete; }
+  function W(x) { return OKRES ? (x[OKRES + '_w'] || 0) : x.wydane; }
+  function Sd(x) { return OKRES ? (x.typPodmiotu === 'Kierowca' ? P(x) - W(x) : W(x) - P(x)) : x.saldo; }
+  function pc(x) { return (!OKRES && x.pocz) ? '<small>pocz. ' + zn(x.pocz) + '</small>' : ''; }
+  $('thSaldo').textContent = OKRES ? 'Bilans' : 'Saldo';
+  $('okresOpis').textContent = OKRES
+    ? 'Widzisz tylko ruch z wybranego okresu. Bilans liczy tylko ten okres (to nie jest saldo od 10.2026).'
+    : 'Widzisz wszystko od 10.2026 do dziś. Dostawcy: saldo = początkowe + oddane − przywiezione. Kierowcy: saldo = początkowe + przywiezione − wywiezione.';
+  SG = [];
+  D.salda.forEach(function (x) {
+    var k = x.typPodmiotu + '|' + N(x.podmiot);
+    if (!mapa[k]) { mapa[k] = { typ: x.typPodmiotu, podmiot: x.podmiot, e2: null, pal: [] }; SG.push(mapa[k]); }
+    if (x.opakowanie === 'Pojemniki E2') mapa[k].e2 = x;
+    else if (P(x) || W(x) || (!OKRES && x.pocz)) mapa[k].pal.push(x);
+  });
+  function wiersz(klasa, a, b, p, w, s) {
+    return '<tr class="' + klasa + '"><td>' + a + '</td><td>' + b + '</td><td class="r num cin">' + p + '</td><td class="r num cout">' + w +
+      '</td><td class="r"><span class="pill ' + kl(s) + '">' + zn(s) + '</span></td></tr>';
+  }
+  SG.forEach(function (g, i) {
+    if (N(g.podmiot).indexOf(q) < 0) return;
+    if (g.typ !== ostatniTyp) {
+      ostatniTyp = g.typ;
+      h += '<tr class="sec"><td colspan="5">' + (g.typ === 'Dostawca' ? 'Dostawcy' : 'Kierowcy') + '</td></tr>';
+    }
+    h += '<tr class="ent klik" data-g="' + i + '"><td colspan="5">' + esc(g.podmiot) + '<span class="hist">historia ›</span></td></tr>';
+    if (g.e2 && (P(g.e2) || W(g.e2) || g.e2.pocz || !g.pal.length)) h += wiersz('sub', 'Pojemniki' + pc(g.e2), 'E2', P(g.e2), W(g.e2), Sd(g.e2));
+    if (g.pal.length === 1) {
+      h += wiersz('sub', 'Palety' + pc(g.pal[0]), esc(kr(g.pal[0].opakowanie)), P(g.pal[0]), W(g.pal[0]), Sd(g.pal[0]));
+    } else if (g.pal.length > 1) {
+      var sp = 0, sw = 0;
+      g.pal.forEach(function (x) { sp += P(x); sw += W(x); });
+      var ss2 = 0;
+      g.pal.forEach(function (x) { ss2 += Sd(x); });
+      h += wiersz('sub', 'Palety', 'razem', sp, sw, ss2);
+      g.pal.forEach(function (x) { h += wiersz('sub2', pc(x), esc(kr(x.opakowanie)), P(x), W(x), Sd(x)); });
+    }
+  });
+  body.innerHTML = h || '<tr><td colspan="5" class="empty">Brak wyników.</td></tr>';
+  body.onclick = function (ev) {
+    var tr = ev.target.closest ? ev.target.closest('tr[data-g]') : null;
+    if (tr) { var g = SG[parseInt(tr.getAttribute('data-g'), 10)]; otworzHistorie(g.podmiot, g.typ, 'salda'); }
+  };
+}
+
+/* ---------- 4. wpis ---------- */
+function ustawDzienUI() {
+  var bd = document.querySelectorAll('#wDzien .opt');
+  for (var i = 0; i < bd.length; i++) bd[i].className = 'opt' + ((bd[i].getAttribute('data-d') === '1') === S.wczoraj ? ' on' : '');
+}
+// trasa: opcjonalnie konkretna trasa bez zwrotu (z zakladki Dzis) - wtedy od razu ustawia sie zwrot z tamtego dnia
+function otworzWpis(n, typ, trasa) {
+  if (S.widok !== 'wpis' && S.widok !== 'hist') S.powrot = S.widok;
+  S.podmiot = n; S.typ = typ; S.opak = 'Pojemniki E2'; S.przyj = typ !== 'Kierowca'; S.wczoraj = false; S.dzien = '';
+  S.trasaWybrana = trasa || null;
+  if (S.trasaWybrana) { S.wczoraj = true; S.dzien = trasa.data; S.przyj = true; }
+  ustawDzienUI();
+  $('wIlosc').value = '';
+  $('wOpakWrap').style.display = typ === 'Kierowca' ? 'none' : 'block';
+  renderOpak(); renderRuch(); renderWpisInfo();
+  widok('wpis');
+}
+function renderOpak() {
+  var b = document.querySelectorAll('#wOpakWrap .opt');
+  for (var i = 0; i < b.length; i++) b[i].className = 'opt' + (b[i].getAttribute('data-opak') === S.opak ? ' on' : '');
+}
+function opak(btn) { S.opak = btn.getAttribute('data-opak'); renderOpak(); }
+function renderRuch() {
+  var box = $('wRuch'); box.innerHTML = '';
+  (S.typ === 'Kierowca' ? [false, true] : [true, false]).forEach(function (p) {
+    var b = document.createElement('button');
+    b.className = 'dir ' + (p ? 'in' : 'out') + (S.przyj === p ? ' on' : '');
+    b.innerHTML = (p ? '⬇️ ' : '⬆️ ') + et(S.typ, p) + '<small>' + opisRuchu(S.typ, p) + '</small>';
+    b.onclick = function () { S.przyj = p; renderRuch(); };
+    box.appendChild(b);
+  });
+}
+function renderWpisInfo() {
+  $('wTyp').textContent = S.typ;
+  $('wNazwa').textContent = S.podmiot;
+  var s = saldaDla(S.typ, S.podmiot).filter(function (x) { return x.opakowanie === 'Pojemniki E2' || x.saldo !== 0; });
+  $('wSalda').innerHTML = s.map(function (x) {
+    var kolor = x.saldo > 0 ? '#34d399' : (x.saldo < 0 ? '#f87171' : '#94a3b8');
+    var opis = opisSalda(S.typ, x.saldo);
+    return '<div class="sbox"><span>' + esc(kr(x.opakowanie)) + '</span><b style="color:' + kolor + '">' + zn(x.saldo) + '</b><span>' + opis + '</span></div>';
+  }).join('');
+  $('btnInnyDzien').textContent = opisInnegoDnia();
+  var zrodlo = D.dzisiaj, naglowek = 'Dziś już wpisano';
+  if (S.wczoraj) {
+    var tr = trasaKierowcy();
+    S.dzien = innyDzien();
+    if (tr) {
+      zrodlo = [{ typ: 'Kierowca', podmiot: S.podmiot, opak: 'Pojemniki E2', prz: tr.prz, wyd: tr.wyd, wpisy: [] }];
+      naglowek = 'Trasa z ' + dataLadna(tr.data) + ' – już wpisano';
+    } else {
+      zrodlo = D.wczoraj || [];
+      naglowek = 'Wczoraj (' + dataLadna(D.wczorajData) + ') już wpisano';
+    }
+  }
+  var dz = zrodlo.filter(function (x) { return x.typ === S.typ && N(x.podmiot) === N(S.podmiot) && (x.prz || x.wyd || x.wpisy.length); });
+  var h = '<div class="lbl">' + esc(naglowek) + '</div>';
+  if (!dz.length) h += '<div class="muted">Jeszcze nic – możesz wpisywać.</div>';
+  dz.forEach(function (x) {
+    h += '<div class="dzRow"><b>' + esc(kr(x.opak)) + '</b>' +
+      (x.wyd && S.typ === 'Kierowca' ? '<span class="tagOut">⬆️ ' + et(S.typ, false) + ' ' + x.wyd + '</span>' : '') +
+      (x.prz ? '<span class="tagIn">⬇️ ' + et(S.typ, true) + ' ' + x.prz + '</span>' : '') +
+      (x.wyd && S.typ !== 'Kierowca' ? '<span class="tagOut">⬆️ ' + et(S.typ, false) + ' ' + x.wyd + '</span>' : '') +
+      (!x.prz && !x.wyd ? '<span class="muted"> 0</span>' : '') + '</div>';
+    x.wpisy.forEach(function (w) {
+      h += '<div class="dzLog">' + esc(w.godz) + ' ' + esc(w.kto) + ': ' + et(S.typ, w.przyj).toLowerCase() + ' ' + w.ilosc + (w.uwagi ? ' – ' + esc(w.uwagi) : '') + '</div>';
+    });
+  });
+  $('wDzis').innerHTML = h;
+  $('wDzis').className = 'box' + (dz.length ? ' warn' : '');
+}
+// Dostawca: plus = ma nasze opakowania. Kierowca: minus = nie zwrocil wszystkiego.
+function opisSalda(typ, s) {
+  if (!s) return 'na zero';
+  if (typ === 'Kierowca') return s < 0 ? 'brakuje' : 'nadwyżka';
+  return s > 0 ? 'ma nasze' : 'mamy jego';
+}
+function plus(n) { var el = $('wIlosc'); el.value = (parseInt(el.value, 10) || 0) + n; }
+
+function zapisz(tryb) {
+  if (!S.user) { pokazProfile(); return; }
+  var il = parseInt($('wIlosc').value, 10);
+  if (!(il > 0)) { toast('Wpisz liczbę sztuk większą od 0.', false); return; }
+  if (S.zajety) return;
+  S.zajety = true;
+  zamknij('mDup');
+  var b = $('btnZapisz'); b.disabled = true; b.textContent = 'Zapisuję…';
+  srv(poZapisie).zapiszOperacje({
+    magazynier: S.user, pin: S.pin, typPodmiotu: S.typ, podmiot: S.podmiot, typOpakowania: S.opak,
+    rodzajRuchu: S.przyj ? 'Przyjęcie' : 'Wydanie', ilosc: il, tryb: tryb || '', dzien: S.wczoraj ? S.dzien : ''
+  });
+}
+function poZapisie(res) {
+  odblokuj();
+  if (!res) { toast('Brak odpowiedzi serwera.', false); return; }
+  if (res.status === 'JUZ_WPISANE') { pokazDup(res); return; }
+  if (res.status !== 'OK') { toast(res.message || 'Błąd zapisu.', false); return; }
+  $('wIlosc').value = '';
+  var bylaData = S.dzien;
+  if (S.trasaWybrana) { // zwrot z wybranej trasy zapisany - wracamy do dzisiejszego dnia
+    S.trasaWybrana = null; S.wczoraj = false; S.dzien = ''; S.przyj = false;
+    ustawDzienUI(); renderRuch();
+  }
+  ustaw(res.stan);
+  toast('✅ Zapisano. ' + S.podmiot + ' – ' + et(S.typ, S.przyj).toLowerCase() + (bylaData ? ' (' + dataLadna(bylaData) + ')' : ' dziś') + ' razem: ' + res.razem + ' szt.', true);
+}
+function pokazDup(res) {
+  var il = parseInt($('wIlosc').value, 10) || 0, slowo = et(S.typ, S.przyj);
+  var h = '<b>' + esc(S.podmiot) + '</b> · ' + esc(kr(S.opak)) + '<div class="big">' + slowo + ': ' + res.obecnie + ' szt.</div>';
+  if (res.wpisy && res.wpisy.length) {
+    res.wpisy.forEach(function (w) { h += '<div class="dzLog">' + esc(w.godz) + ' ' + esc(w.kto) + ': ' + w.ilosc + (w.uwagi ? ' – ' + esc(w.uwagi) : '') + '</div>'; });
+  } else {
+    h += '<div class="dzLog">wpisane ręcznie w arkuszu</div>';
+  }
+  h += '<div class="lbl">Co robimy z Twoim wpisem (' + il + ' szt.)?</div>';
+  $('dupTytul').textContent = S.wczoraj ? '⚠️ ' + dataLadna(S.dzien) + ' – już jest wpis' : '⚠️ Dziś już jest wpis';
+  $('dupOpis').innerHTML = h;
+  $('dupDodaj').textContent = '➕ DOBRANIE – dolicz ' + il + ' (razem będzie ' + (res.obecnie + il) + ')';
+  $('dupZastap').textContent = '✏️ POPRAWKA – ma być ' + il + ' zamiast ' + res.obecnie;
+  pokaz('mDup');
+}
+
+/* ---------- 5. historia i korekta ---------- */
+function otworzHistorie(n, typ, powrot) {
+  S.podmiot = n; S.typ = typ; S.powrotH = powrot;
+  $('hTyp').textContent = typ + ' – historia od 10.2026';
+  $('hNazwa').textContent = n;
+  $('hBody').innerHTML = '<tr><td colspan="5" class="empty">Pobieranie...</td></tr>';
+  widok('hist');
+  renderPocz();
+  srv(renderHist).pobierzHistorie(typ, n);
+}
+function renderHist(rows) {
+  H = rows || [];
+  var body = $('hBody');
+  if (!H.length) { body.innerHTML = '<tr><td colspan="5" class="empty">Brak ruchów od 10.2026.</td></tr>'; return; }
+  var h = '';
+  H.forEach(function (r, i) {
+    var d = S.typ === 'Kierowca' ? r.prz - r.wyd : r.wyd - r.prz;
+    function kom(przyj, v) {
+      var mozna = (przyj ? r.colP : r.colW) > 0 && (pelne() || r.data === D.dzis);
+      if (!mozna) return '<span class="num">' + (v || '–') + '</span>';
+      return '<button class="numbtn ' + (przyj ? 'cin' : 'cout') + '" data-i="' + i + '" data-p="' + (przyj ? 1 : 0) + '">' + (v || '–') + '</button>';
+    }
+    h += '<tr><td class="num">' + esc(r.data.substring(5)) + '' + '</td><td>' + esc(kr(r.opak)) + '</td>' +
+      '<td class="r">' + kom(true, r.prz) + '</td><td class="r">' + kom(false, r.wyd) + '</td>' +
+      '<td class="r"><span class="pill ' + kl(d) + '">' + zn(d) + '</span></td></tr>';
+  });
+  body.innerHTML = h;
+}
+function otworzEdycje(i, przyj) {
+  var r = H[i];
+  if (!r) return;
+  if (!S.user) { pokazProfile(); return; }
+  E = { r: r, przyj: przyj };
+  $('eOpis').innerHTML = '<b>' + esc(S.podmiot) + '</b><br>' + esc(r.data) + ' · ' + esc(kr(r.opak)) + ' · ' + et(S.typ, przyj);
+  $('eIlosc').value = przyj ? r.prz : r.wyd;
+  pokaz('mEdit');
+}
+function zapiszEdycje() {
+  var il = parseInt($('eIlosc').value, 10);
+  if (!(il >= 0)) { toast('Podaj liczbę (0 lub więcej).', false); return; }
+  var r = E.r, dane;
+  if (r.zr === 'REJ') dane = { zr: 'REJ', rejRow: r.rejRow, ilosc: il, magazynier: S.user };
+  else dane = { zr: 'ARK', pin: S.pin, ark: r.ark, row: r.row, col: E.przyj ? r.colP : r.colW, opak: r.opak, ilosc: il, magazynier: S.user,
+    data: r.data, podmiot: S.podmiot, typPodmiotu: S.typ, przyj: E.przyj };
+  zamknij('mEdit');
+  toast('Zapisuję korektę…', true);
+  srv(function (res) {
+    if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd korekty.', false); return; }
+    ustaw(res.stan);
+    toast('✅ Poprawiono.', true);
+    srv(renderHist).pobierzHistorie(S.typ, S.podmiot);
+  }).edytujWpis(dane);
+}
+
+/* ---------- dzien wpisu, usuwanie, saldo poczatkowe ---------- */
+function trasaKierowcy() {
+  if (S.typ !== 'Kierowca') return null;
+  return S.trasaWybrana || (D.trasy || {})[N(S.podmiot)] || null;
+}
+function dataLadna(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T12:00:00');
+  return ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'][d.getDay()] + ' ' + iso.substring(8, 10) + '.' + iso.substring(5, 7);
+}
+// Drugi przycisk dnia: u kierowcy "Poprzednia trasa" (ostatni dzien z wyjazdem), u dostawcy "Wczoraj"
+function innyDzien() { var t = trasaKierowcy(); return t ? t.data : (D.wczorajData || ''); }
+function opisInnegoDnia() { var t = trasaKierowcy(); return t ? 'Poprzednia trasa · ' + dataLadna(t.data) : 'Wczoraj · ' + dataLadna(D.wczorajData); }
+function dzien(btn) {
+  S.wczoraj = btn.getAttribute('data-d') === '1';
+  S.dzien = S.wczoraj ? innyDzien() : '';
+  if (S.typ === 'Kierowca') { S.przyj = S.wczoraj; renderRuch(); } // poprzednia trasa = zwrot, dzis = wyjazd
+  var b = document.querySelectorAll('#wDzien .opt');
+  for (var i = 0; i < b.length; i++) b[i].className = 'opt' + (b[i] === btn ? ' on' : '');
+  renderWpisInfo();
+}
+function pokazUsun() {
+  USUN_POTW = false;
+  $('usunOpis').innerHTML = '<b>' + esc(S.podmiot) + '</b> (' + esc(S.typ) + ')<div class="legend">Z tabel bieżącego miesiąca znikną jego kolumny, a z listy w aplikacji – on sam. Starsze miesiące zostają, więc jego dotychczasowe saldo nadal będzie widać w zakładce Salda.</div>';
+  $('usunTak').textContent = 'Tak, usuń';
+  pokaz('mUsun');
+}
+function usun() {
+  var b = $('usunTak'); b.disabled = true;
+  srv(function (res) {
+    b.disabled = false;
+    if (res && res.status === 'MA_WPISY') {
+      USUN_POTW = true;
+      $('usunOpis').innerHTML = '<b>' + esc(S.podmiot) + '</b> ma w tym miesiącu wpisy:<div class="big">przyjęte ' + res.prz + ', wydane ' + res.wyd + '</div><div class="legend">Usunięcie skasuje te liczby z tabeli tego miesiąca i zmieni jego saldo. Tego nie da się cofnąć z aplikacji.</div>';
+      b.textContent = 'Usuń razem z wpisami';
+      return;
+    }
+    if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); return; }
+    zamknij('mUsun'); ustaw(res.stan); widok('lista'); toast('Usunięto: ' + S.podmiot, true);
+  }).usunPodmiot({ typ: S.typ, podmiot: S.podmiot, kto: S.user, pin: S.pin, potwierdz: USUN_POTW });
+}
+function renderPocz() {
+  var s = saldaDla(S.typ, S.podmiot).filter(function (x) { return x.pocz; });
+  var h = '<div class="lbl">Saldo początkowe (stan na 01.10.2026)</div>';
+  h += s.length ? s.map(function (x) { return '<span class="pill ' + kl(x.pocz) + '" style="margin-right:6px">' + esc(kr(x.opakowanie)) + ' ' + zn(x.pocz) + '</span>'; }).join('') : '<span class="muted">Nie ustawiono (liczone od zera).</span>';
+  if (pelne()) h += '<button class="link" style="margin-top:10px" onclick="pokazPocz()">⚖️ Ustaw saldo początkowe</button>';
+  $('hPocz').innerHTML = h;
+}
+function poczZnak(z) {
+  POCZ_ZNAK = z;
+  $('poczPlus').className = 'dir out' + (z > 0 ? ' on' : '');
+  $('poczMinus').className = 'dir in' + (z < 0 ? ' on' : '');
+}
+function pokazPocz() {
+  var typy = S.typ === 'Kierowca' ? ['Pojemniki E2'] : ['Pojemniki E2', 'Palety H1', 'Palety EURO', 'Palety HEP'];
+  $('poczOpak').innerHTML = typy.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+  $('poczOpak').onchange = poczWczytaj;
+  $('poczKto').textContent = S.podmiot;
+  $('poczPlus').textContent = S.typ === 'Kierowca' ? '+ nadwyżka' : '+ ma nasze';
+  $('poczMinus').textContent = S.typ === 'Kierowca' ? '− brakuje' : '− mamy jego';
+  poczWczytaj();
+  pokaz('mPocz');
+}
+function poczWczytaj() {
+  var op = $('poczOpak').value, x = saldaDla(S.typ, S.podmiot).filter(function (q) { return q.opakowanie === op; })[0];
+  var v = x ? (x.pocz || 0) : 0;
+  poczZnak(v < 0 || (!v && S.typ === 'Kierowca') ? -1 : 1);
+  $('poczIle').value = v ? Math.abs(v) : '';
+}
+function zapiszPocz() {
+  var il = parseInt($('poczIle').value, 10) || 0;
+  zamknij('mPocz');
+  toast('Zapisuję saldo początkowe…', true);
+  srv(function (res) {
+    if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); return; }
+    ustaw(res.stan); renderPocz(); toast('✅ Saldo początkowe zapisane.', true);
+  }).ustawSaldoPoczatkowe({ typ: S.typ, podmiot: S.podmiot, opak: $('poczOpak').value, wartosc: POCZ_ZNAK * Math.abs(il), kto: S.user, pin: S.pin });
+}
+
+/* ---------- nowy podmiot, PDF ---------- */
+function pokazDodaj() {
+  $('addTytul').textContent = S.kat === 'Dostawca' ? 'Nowy dostawca' : 'Nowy kierowca';
+  $('addNazwa').value = '';
+  pokaz('mAdd');
+}
+function zapiszNowy() {
+  var n = $('addNazwa').value.trim();
+  if (!n) return;
+  srv(function (res) {
+    if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); return; }
+    zamknij('mAdd'); ustaw(res.stan); toast('Dodano: ' + res.nazwa, true);
+  }).dodajPodmiotDoBazy(S.kat, n, S.user, S.pin);
+}
+function pobierzPdf() {
+  var b = $('btnPdf'); b.disabled = true; b.textContent = 'Tworzę…';
+  srv(function (res) {
+    odblokuj();
+    if (res && res.druk) { zamknij('mPdf'); toast('📄 Otwarto raport – zapisz albo udostępnij z okna drukowania.', true); return; }
+    if (!res || !res.base64) { toast('Nie udało się utworzyć raportu.', false); return; }
+    var bin = atob(res.base64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+    a.download = res.nazwa;
+    document.body.appendChild(a); a.click(); a.remove();
+    zamknij('mPdf');
+    toast('Raport pobrany: ' + res.nazwa, true);
+  }).generujRaportPDF({ okres: $('pdfOkres').value, filtrPodmiotu: $('pdfFiltr').value, magazynier: S.user, pin: S.pin });
+}
+</script>
+<!-- ZAMOWIENIA - dodatek do Terminala Magazynowego (wersja 5.3). Wczytywany na koncu index.html. -->
+<style>
+.tabs{grid-template-columns:repeat(4,1fr)!important}
+.tabs button{font-size:.8rem;padding:12px 2px}
+.tabs .cnt{padding:1px 5px}
+#vZam input[type=date],.modal input[type=date]{background:var(--card);border:1px solid var(--line);color:#fff;padding:12px 14px;border-radius:12px;font-size:1rem;outline:none;width:100%;color-scheme:dark}
+.modal textarea{background:var(--card);border:1px solid var(--line);color:#fff;padding:12px 14px;border-radius:12px;font-size:1rem;outline:none;width:100%;font-family:inherit;resize:vertical}
+.zNav{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.zNav input{flex:1;min-width:0}
+.zNav button{padding:12px 16px;font-weight:800}
+.zDni{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+.zDzien{padding:8px 10px;white-space:nowrap;font-size:.8rem;font-weight:700;color:var(--mut)}
+.zDzien.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.zKropka{color:#f87171}
+.zSum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-weight:700}
+.zS{padding:3px 8px;border-radius:8px;font-size:.8rem}
+.zS.czeka{background:rgba(148,163,184,.18)}
+.zS.ok{background:rgba(16,185,129,.25);color:#6ee7b7}
+.zS.inna{background:rgba(245,158,11,.25);color:#fcd34d}
+.zS.brak{background:rgba(239,68,68,.25);color:#fca5a5}
+.zInfo{font-size:.8rem;color:var(--mut);margin-top:3px}
+.zDost{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:8px;border-radius:14px}
+.zDost.gotowe{border-color:var(--green);background:rgba(16,185,129,.1)}
+.zDost.problem{border-color:var(--amber)}
+.zDostTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.zDostN{font-weight:800;font-size:1.05rem}
+.zDostP{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.1rem;white-space:nowrap}
+.zPasek{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
+.zPasek div{height:100%;background:var(--green)}
+.zWszystko{width:100%;padding:16px;margin-bottom:10px;font-size:1.1rem;font-weight:800;border-radius:16px;background:rgba(16,185,129,.3);border-color:var(--green)}
+.zRow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 8px;margin-bottom:6px}
+.zRow.ok{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+.zRow.inna{border-color:var(--amber);background:rgba(245,158,11,.08)}
+.zRow.brak{border-color:var(--red);background:rgba(239,68,68,.08)}
+.zChk{flex:0 0 52px;height:52px;border-radius:12px;font-size:1.6rem;font-weight:800;padding:0;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff}
+.zRow.ok .zChk{background:var(--green);border-color:var(--green)}
+.zRow.inna .zChk{background:var(--amber);border-color:var(--amber);font-size:1.3rem}
+.zRow.brak .zChk{background:var(--red);border-color:var(--red);font-size:1.3rem}
+.zRowT{flex:1;min-width:0;cursor:pointer}
+.zTowar{font-weight:700;font-size:1rem;overflow-wrap:anywhere}
+.zIle{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1rem;white-space:nowrap}
+.zMore{flex:0 0 40px;height:44px;padding:0;font-size:1.3rem;font-weight:800;color:var(--mut)}
+.zTps{display:inline-block;padding:1px 6px;border-radius:6px;margin:3px 4px 0 0;font-size:.75rem;font-weight:700;background:rgba(148,163,184,.18)}
+.zTps.zle{background:rgba(239,68,68,.3);color:#fca5a5}
+.zTps.krotko{background:rgba(245,158,11,.3);color:#fcd34d}
+.zG3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.zSt{padding:12px 4px;font-weight:800;font-size:.85rem}
+.zSt.ok.on{background:rgba(16,185,129,.3);border-color:var(--green)}
+.zSt.inna.on{background:rgba(245,158,11,.3);border-color:var(--amber)}
+.zSt.brak.on{background:rgba(239,68,68,.3);border-color:var(--red)}
+.zTpsRow{display:flex;gap:6px;margin-bottom:6px}
+.zTpsRow button{padding:0 14px;color:#fca5a5}
+.zG2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.zPodglad{font-size:.85rem;margin-top:8px;max-height:160px;overflow:auto}
+.zPodglad div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.zBlad{color:#fca5a5;font-weight:700}
+.zPoj{display:block;width:100%;text-align:left;padding:13px 14px;margin:4px 0 10px;border-radius:14px;border-color:var(--blue);background:rgba(59,130,246,.15)}
+.zPoj b{font-size:1rem}
+.zPoj .today{margin-top:6px}
+.zPdf{color:#fbbf24!important}
+.zUw{display:block;width:100%;text-align:left;padding:11px 13px;margin-bottom:8px;border-radius:12px;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.zUw.zam{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.5)}
+.zUw.mag{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.5)}
+.zUw.pusty{background:transparent;border:1px dashed rgba(255,255,255,.25);color:var(--mut)}
+.zUw small{display:block;color:var(--mut);font-size:.75rem;margin-top:3px}
+.zChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.zChip{padding:7px 10px;border-radius:20px;font-size:.8rem;font-weight:700}
+.zChip.on{background:rgba(245,158,11,.3);border-color:var(--amber)}
+.zUwRow{color:#fcd34d}
+</style>
+
+<div id="vZam" style="display:none">
+  <div class="zNav">
+    <button onclick="zamPrzesun(-1)">‹</button>
+    <input type="date" id="zData" onchange="zamDost('');zamLaduj()">
+    <button onclick="zamPrzesun(1)">›</button>
+  </div>
+  <div class="zDni" id="zDni"></div>
+  <div id="zTresc"><div class="empty">Pobieranie...</div></div>
+</div>
+
+<div class="modal" id="mZamOdh"><div class="mc">
+  <h3 id="zoTytul"></h3>
+  <div class="muted" id="zoOpis"></div>
+  <div class="lbl">Co przyjechało?</div>
+  <div class="zG3" id="zoStatusy">
+    <button class="zSt ok" data-s="OK" onclick="zoSt('OK')">✔ Zgodne</button>
+    <button class="zSt inna" data-s="INNA" onclick="zoSt('INNA')">≠ Inna ilość</button>
+    <button class="zSt brak" data-s="BRAK" onclick="zoSt('BRAK')">✖ Brak</button>
+  </div>
+  <div id="zoIleWrap">
+    <div class="lbl">Ile przyjechało?</div>
+    <input type="number" inputmode="decimal" step="any" id="zoIle" class="qty" placeholder="0">
+  </div>
+  <div id="zoTpsWrap">
+    <div class="lbl">Daty przydatności (TPS)</div>
+    <div id="zoTps"></div>
+    <button class="clear" style="color:#38bdf8" onclick="zoTpsDodaj('')">+ kolejna data</button>
+  </div>
+  <div class="lbl">Uwagi (opcjonalnie)</div>
+  <input type="text" id="zoUwagi" placeholder="np. uszkodzony karton" oninput="zamChipsOdswiez('zoUwagi','zoChips')">
+  <div class="zChips" id="zoChips"></div>
+  <button class="submit" onclick="zoZapisz(false)">ZAPISZ</button>
+  <button class="wide" id="zoCofnij" style="color:#fca5a5" onclick="zoZapisz(true)">↺ Cofnij odhaczenie</button>
+  <button class="wide" id="zoEdytuj" onclick="zamknij('mZamOdh');zamForm(ZO.z)">✏️ Edytuj / usuń pozycję</button>
+  <button class="wide" onclick="zamknij('mZamOdh')">✖ Anuluj</button>
+</div></div>
+
+<div class="modal" id="mZamLista"><div class="mc">
+  <h3>Dodaj pozycje</h3>
+  <div class="lbl">Dzień dostawy</div>
+  <input type="date" id="zlData">
+  <div class="lbl">Dostawca</div>
+  <input type="text" id="zlDost" list="zDostLista" placeholder="np. KAWSKI" autocomplete="off">
+  <div class="lbl">Towary – każdy w nowej linii, na końcu ilość</div>
+  <textarea id="zlTekst" rows="8" oninput="zlPodglad()" placeholder="filet z kurczaka 20&#10;udko 15 / tylko świeże&#10;skrzydełka 10 kart.&#10;jaja 30 szt."></textarea>
+  <div class="lbl">Jednostka, gdy nie wpiszesz (domyślnie kg)</div>
+  <select id="zlJedn" onchange="zlPodglad()"></select>
+  <div class="lbl">Uwagi do całej dostawy – widzą magazynierzy (opcjonalnie)</div>
+  <input type="text" id="zlUwagi" placeholder="np. sprawdzić temperaturę, rozładunek na rampie 2" autocomplete="off">
+  <div class="legend">Uwaga do jednego towaru: po ilości dopisz „ / uwaga”, np. <b>udko 15 / tylko świeże</b></div>
+  <div class="zPodglad" id="zlPodglad"></div>
+  <button class="submit" onclick="zlZapisz()">ZAPISZ</button>
+  <button class="wide" onclick="zamknij('mZamLista')">✖ Anuluj</button>
+</div></div>
+
+<div class="modal" id="mZamForm"><div class="mc">
+  <h3>Edytuj pozycję</h3>
+  <div class="lbl">Dzień dostawy</div>
+  <input type="date" id="zfData">
+  <div class="lbl">Dostawca</div>
+  <input type="text" id="zfDost" list="zDostLista" autocomplete="off">
+  <div class="lbl">Towar</div>
+  <input type="text" id="zfTowar" autocomplete="off">
+  <div class="zG2">
+    <div><div class="lbl">Ilość</div><input type="number" inputmode="decimal" step="any" id="zfIle"></div>
+    <div><div class="lbl">Jednostka</div><select id="zfJedn"></select></div>
+  </div>
+  <div class="lbl">Uwagi (opcjonalnie)</div>
+  <input type="text" id="zfUwagi" autocomplete="off">
+  <button class="submit" onclick="zfZapisz()">ZAPISZ</button>
+  <button class="wide" id="zfUsun" style="color:#fca5a5" onclick="zfUsun()">🗑 Usuń pozycję</button>
+  <button class="wide" onclick="zamknij('mZamForm')">✖ Anuluj</button>
+</div></div>
+<div class="modal" id="mZamUw"><div class="mc">
+  <h3 id="zuTytul"></h3>
+  <div class="muted" id="zuOpis"></div>
+  <textarea id="zuTekst" rows="4" oninput="zamChipsOdswiez('zuTekst','zuChips')"></textarea>
+  <div class="zChips" id="zuChips"></div>
+  <button class="submit" onclick="zuZapisz()">ZAPISZ</button>
+  <button class="wide" onclick="zamknij('mZamUw')">✖ Anuluj</button>
+</div></div>
+<datalist id="zDostLista"></datalist>
+
+<script>
+var Z = { data: '', dzis: '', pozycje: [], dni: [], jedn: ['szt.', 'kg', 'kart.', 'opak.', 'pal.'], dost: '', uwagi: {} };
+var ZU = null;
+Z.pak = {}; Z.chce = '';
+var ZO = null, ZF = null, zamUsunPotw = false, zamZajety = false, zamWToku = 0;
+
+/* ---------- zakladka w gornym menu + opcja raportu PDF ---------- */
+(function () {
+  var b = document.createElement('button');
+  b.id = 'tabZam';
+  b.innerHTML = '📦 Zamów. <span class="cnt" id="cntZam" style="display:none">0</span>';
+  b.onclick = function () { widok('zam'); };
+  $('tabs').appendChild(b);
+  var v = $('vZam'), h = $('vHist');
+  h.parentNode.insertBefore(v, h.nextSibling);
+  var sel = $('pdfOkres');
+  if (sel && !sel.querySelector('option[value="tydzien_zamkniety"]')) {
+    var o = document.createElement('option');
+    o.value = 'tydzien_zamkniety';
+    o.textContent = 'Poprzedni tydzień (pon–niedz)';
+    sel.appendChild(o);
+  }
+})();
+
+// widok('zam') pokazuje zamowienia; pozostale widoki obsluguje oryginalna funkcja z index.html
+var zamWidokOrg = widok;
+widok = function (w) {
+  if (w === 'zam') {
+    zamWidokOrg('lista');
+    $('vLista').style.display = 'none';
+    $('vZam').style.display = 'block';
+    $('tabLista').className = '';
+    $('tabZam').className = 'on';
+    S.widok = 'zam';
+    zamLaduj();
+    return;
+  }
+  $('vZam').style.display = 'none';
+  $('tabZam').className = '';
+  zamWidokOrg(w);
+  if (w === 'salda') { podsOdswiez(); uszSalda(); }
+};
+
+// po zmianie osoby pokaz / ukryj przyciski dla pelnych uprawnien
+var zamPrawaOrg = prawa;
+prawa = function () {
+  zamPrawaOrg();
+  if (S.widok === 'zam' && !zamWToku) zamRender();
+};
+
+/* ---------- pomocnicze ---------- */
+// jak srv() z index.html, ale po bledzie polaczenia zwalnia blokade zamowien i wczytuje liste od nowa
+function zamSrv(ok) {
+  return google.script.run
+    .withFailureHandler(function (e) {
+      zamZajety = false;
+      if (zamWToku > 0) zamWToku--;
+      toast('Błąd połączenia: ' + (e && e.message ? e.message : e), false);
+      zamLaduj();
+    })
+    .withSuccessHandler(ok);
+}
+function zamFmt(n) { return String(n).replace('.', ','); }
+function zamZnak(n) { n = Math.round(n * 1000) / 1000; return (n > 0 ? '+' : '') + zamFmt(n); }
+function zamDzien(iso) { return iso === Z.dzis ? 'Dziś' : dataLadna(iso); }
+function zamPlus(iso, n) {
+  var d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function zamDataKr(t) { return t.substring(8, 10) + '.' + t.substring(5, 7) + '.' + t.substring(0, 4); }
+// TPS wczesniejszy niz dzien dostawy = przeterminowany; do 3 dni po dostawie = krotki termin
+function zamTpsKlasa(t, dataDost) {
+  if (t < dataDost) return 'zle';
+  if (t <= zamPlus(dataDost, 3)) return 'krotko';
+  return '';
+}
+function zamLicznik(n) {
+  var c = $('cntZam');
+  c.textContent = n;
+  c.style.display = n ? '' : 'none';
+}
+function zamGrupy() {
+  var m = {}, out = [];
+  Z.pozycje.forEach(function (z) {
+    var g = m[z.dostawca];
+    if (!g) { g = m[z.dostawca] = { nazwa: z.dostawca, poz: [], ok: 0, inna: 0, brak: 0, czeka: 0 }; out.push(g); }
+    g.poz.push(z);
+    g[{ OK: 'ok', INNA: 'inna', BRAK: 'brak' }[z.status] || 'czeka']++;
+  });
+  return out;
+}
+function zamPodpowiedzi() {
+  var nazwy = (D.dostawcy || []).slice();
+  Z.pozycje.forEach(function (x) { if (nazwy.indexOf(x.dostawca) < 0) nazwy.push(x.dostawca); });
+  $('zDostLista').innerHTML = nazwy.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+}
+function zamJednostki(sel, wybrana) {
+  sel.innerHTML = Z.jedn.map(function (j) {
+    return '<option value="' + esc(j) + '"' + (j === wybrana ? ' selected' : '') + '>' + esc(j) + '</option>';
+  }).join('');
+}
+
+/* ---------- pobieranie ---------- */
+// Dzien z pamieci telefonu pokazuje sie od razu; swieze dane z serwera dochodza w tle
+function zamZPaka(d) {
+  var p = Z.pak[d];
+  Z.data = d; Z.pozycje = p.pozycje; Z.uwagi = p.uwagi || {}; Z.arch = !!p.arch;
+  $('zData').value = d;
+  zamRender();
+}
+function zamLaduj(data) {
+  if (data) $('zData').value = data;
+  var d = $('zData').value || Z.dzis || '';
+  Z.chce = d;
+  if (d && Z.pak[d] && !zamWToku) zamZPaka(d);
+  else if (d && d !== Z.data) { Z.data = d; Z.pozycje = []; $('zTresc').innerHTML = '<div class="empty">Pobieranie...</div>'; }
+  zamSrv(zamUstaw).pobierzZamowienia(d, true);
+}
+function zamPrzesun(n) {
+  Z.dost = '';
+  zamLaduj(zamPlus(Z.data || $('zData').value || Z.dzis, n));
+}
+function zamUstaw(r) {
+  if (!r) return;
+  if (r.pakiet) Object.keys(r.pakiet).forEach(function (d) { Z.pak[d] = r.pakiet[d]; });
+  Z.pak[r.data] = { pozycje: r.pozycje || [], uwagi: r.uwagiDost || {}, arch: !!r.archiwum };
+  Z.dzis = r.dzis; Z.dni = r.dni || Z.dni;
+  zamLicznik(r.dzisCzeka);
+  if (zamWToku) return; // trwa szybkie odhaczanie - pokazemy po jego zakonczeniu
+  if (Z.chce && r.data !== Z.chce) { if (Z.pak[Z.chce]) zamZPaka(Z.chce); return; } // uzytkownik przeszedl juz na inny dzien
+  Z.data = r.data; Z.dzis = r.dzis; Z.pozycje = r.pozycje || []; Z.dni = r.dni || [];
+  if (r.jednostki) Z.jedn = r.jednostki;
+  Z.uwagi = r.uwagiDost || {};
+  Z.arch = !!r.archiwum;
+  $('zData').value = r.data;
+  zamLicznik(r.dzisCzeka);
+  zamRender();
+}
+function zamDost(n) {
+  Z.dost = n || '';
+  zamRender();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- wyswietlanie ---------- */
+function zamRender() {
+  if (!Z.data) return;
+  var dni = Z.dni.slice();
+  [Z.data, Z.dzis].forEach(function (d) {
+    if (!dni.some(function (x) { return x.data === d; })) dni.push({ data: d, ile: 0, czeka: 0 });
+  });
+  dni.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+  $('zDni').innerHTML = dni.map(function (x) {
+    return '<button class="zDzien' + (x.data === Z.data ? ' on' : '') + '" data-d="' + x.data + '">' + esc(zamDzien(x.data)) +
+      (x.ile ? ' · ' + x.ile : '') + (x.czeka && x.data <= Z.dzis ? ' <span class="zKropka">●</span>' : '') + '</button>';
+  }).join('');
+  var on = $('zDni').querySelector('.on');
+  if (on) { var pas = $('zDni'); pas.scrollLeft = on.offsetLeft - pas.offsetLeft - (pas.clientWidth - on.offsetWidth) / 2; } // przewija tylko pasek dni, nie cala strone
+
+  var grupy = zamGrupy(), g = null;
+  if (Z.dost) g = grupy.filter(function (x) { return x.nazwa === Z.dost; })[0];
+  if (Z.dost && !g) Z.dost = '';
+  $('zTresc').innerHTML = g ? zamWidokDostawcy(g) : zamWidokDnia(grupy);
+}
+
+// Lista dostawcow danego dnia z postepem odhaczania
+function zamWidokDnia(grupy) {
+  var c = { ok: 0, inna: 0, brak: 0, czeka: 0 };
+  grupy.forEach(function (g) { c.ok += g.ok; c.inna += g.inna; c.brak += g.brak; c.czeka += g.czeka; });
+  var n = Z.pozycje.length;
+  var h = '<div class="box"><div class="lbl">' + esc(Z.data === Z.dzis ? 'Dziś · ' + dataLadna(Z.data) : dataLadna(Z.data)) + '</div>' +
+    (n ? '<div class="zSum"><span>' + grupy.length + ' dostawców · ' + n + ' poz.</span>' +
+      (c.czeka ? '<span class="zS czeka">⏳ ' + c.czeka + ' czeka</span>' : '') +
+      (c.ok ? '<span class="zS ok">✔ ' + c.ok + '</span>' : '') +
+      (c.inna ? '<span class="zS inna">≠ ' + c.inna + '</span>' : '') +
+      (c.brak ? '<span class="zS brak">✖ ' + c.brak + '</span>' : '') + '</div>'
+      : '<div class="muted">Na ten dzień nie ma zamówień.</div>') +
+    (Z.arch ? '<div class="zInfo">📦 Dzień z archiwum (starszy niż 60 dni) – tylko podgląd i PDF.</div>' : '') + '</div>';
+  if (pelne() && !Z.arch) h += '<button class="submit" style="margin:0 0 10px" onclick="zamLista(\'\')">+ Dodaj zamówienie</button>';
+  if (n) h += '<button class="link zPdf" id="zPdfBtn" style="margin:0 0 10px" onclick="zamPdf(\'\')">📄 PDF – podgląd dostaw na ten dzień</button>';
+  grupy.forEach(function (g) {
+    var gotowe = g.czeka === 0, problem = g.inna + g.brak > 0, zrob = g.poz.length - g.czeka;
+    h += '<button class="zDost' + (gotowe && !problem ? ' gotowe' : '') + (problem ? ' problem' : '') + '" data-dost="' + esc(g.nazwa) + '">' +
+      '<div class="zDostTop"><div><div class="zDostN">🏢 ' + esc(g.nazwa) + '</div><div class="zInfo">' + g.poz.length + ' poz.' +
+      (g.inna ? ' · ≠ ' + g.inna + ' różnice' : '') + (zamMaUwagi(g.nazwa) ? ' · 📝 uwagi' : '') + (g.brak ? ' · ✖ ' + g.brak + ' brak' : '') + '</div></div>' +
+      '<div class="zDostP">' + (gotowe ? '✔' : zrob + '/' + g.poz.length) + '</div></div>' +
+      '<div class="zPasek"><div style="width:' + Math.round(100 * zrob / g.poz.length) + '%"></div></div></button>';
+  });
+  return h;
+}
+
+// Pozycje jednego dostawcy: ptaszek = zgodne jednym dotknieciem, ⋯ = inna ilosc / brak / TPS / uwagi
+function zamWidokDostawcy(g) {
+  var zrob = g.poz.length - g.czeka;
+  var h = '<button class="back" onclick="zamDost(\'\')">← Wszyscy dostawcy</button>' +
+    '<div class="hero"><small>' + esc(zamDzien(Z.data)) + '</small><h2>' + esc(g.nazwa) + '</h2>' +
+    '<div class="zInfo">Odhaczone ' + zrob + ' z ' + g.poz.length + (g.inna ? ' · ≠ ' + g.inna : '') + (g.brak ? ' · ✖ ' + g.brak : '') + '</div>' +
+    '<div class="zPasek"><div style="width:' + Math.round(100 * zrob / g.poz.length) + '%"></div></div></div>';
+  h += zamUwagiBox(g.nazwa);
+  if (g.czeka) h += '<button class="zWszystko" data-a="wszystko">✔ Wszystko zgodne (' + g.czeka + ')</button>';
+  h += zamPojBtn(g.nazwa);
+  g.poz.forEach(function (z) {
+    var kl = { OK: ' ok', INNA: ' inna', BRAK: ' brak' }[z.status] || '', id = esc(z.id);
+    var znak = { OK: '✓', INNA: '≠', BRAK: '✖' }[z.status] || '';
+    var info = '';
+    if (z.status === 'INNA') info += 'Przyjechało ' + zamFmt(z.przyjeto) + ' (' + zamZnak(z.przyjeto - z.ilosc) + ')';
+    if (z.status === 'BRAK') info += 'Nie przyjechało';
+    if (z.status && z.sprawdzil) info += (info ? ' · ' : '') + esc(z.sprawdzil) + ' ' + esc(z.sprawdzono);
+    if (z.uwagiMag) info += (info ? ' · ' : '') + '<span class="zUwRow">' + esc(z.uwagiMag) + '</span>';
+    if (z.uwagi) info += (info ? ' · ' : '') + '📝 ' + esc(z.uwagi);
+    var tps = z.tps.map(function (t) { return '<span class="zTps ' + zamTpsKlasa(t, z.data) + '">TPS ' + esc(zamDataKr(t)) + '</span>'; }).join('');
+    h += '<div class="zRow' + kl + '">' +
+      '<button class="zChk" data-a="chk" data-id="' + id + '">' + znak + '</button>' +
+      '<div class="zRowT" data-a="det" data-id="' + id + '"><div class="zTowar">' + esc(z.towar) + '</div>' +
+      (info ? '<div class="zInfo">' + info + '</div>' : '') + (tps ? '<div>' + tps + '</div>' : '') + '</div>' +
+      '<div class="zIle">' + zamFmt(z.ilosc) + ' ' + esc(z.jedn) + '</div>' +
+      '<button class="zMore" data-a="det" data-id="' + id + '">⋯</button></div>';
+  });
+  h += '<div class="legend">Ptaszek = przyjechało zgodnie z zamówieniem. Inna ilość, brak, daty TPS albo uwagi – dotknij nazwy towaru lub ⋯.</div>';
+  if (pelne()) h += '<button class="link" onclick="zamLista(Z.dost)">+ Dodaj pozycje dla ' + esc(g.nazwa) + '</button>';
+  if (pelne() && !(Z.uwagi[g.nazwa] || {}).zam) h += '<button class="link" style="margin-top:8px" onclick="zamUw(\'zam\')">📢 Uwagi do zamówienia dla ' + esc(g.nazwa) + '</button>';
+  h += '<button class="link zPdf" id="zPdfBtn" style="margin-top:8px" onclick="zamPdf(Z.dost)">📄 Zamówienie PDF dla ' + esc(g.nazwa) + '</button>';
+  return h;
+}
+
+$('zTresc').onclick = function (ev) {
+  var el = ev.target.closest ? ev.target.closest('[data-dost],[data-a]') : null;
+  if (!el) return;
+  if (el.hasAttribute('data-dost')) { zamDost(el.getAttribute('data-dost')); return; }
+  var a = el.getAttribute('data-a');
+  if (a === 'wszystko') { zamWszystko(); return; }
+  if (a === 'poj') { zamDoPojemnikow(Z.dost); return; }
+  if (a === 'uwm') { zamUw('mag'); return; }
+  if (a === 'uwz') { zamUw('zam'); return; }
+  var z = Z.pozycje.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
+  if (!z) return;
+  if (a === 'chk') zamPtaszek(z);
+  else zamOdhacz(z, z.status);
+};
+$('zDni').onclick = function (ev) {
+  var b = ev.target.closest ? ev.target.closest('button[data-d]') : null;
+  if (b) { Z.dost = ''; zamLaduj(b.getAttribute('data-d')); }
+};
+
+/* ---------- szybkie odhaczanie ---------- */
+// Odpowiedz serwera wczytujemy dopiero, gdy wszystkie szybkie zapisy sie skoncza (zeby lista nie "skakala")
+function zamPoSzybkim(res) {
+  if (zamWToku > 0) zamWToku--;
+  if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd zapisu.', false); zamLaduj(); return; }
+  if (!zamWToku) zamUstaw(res.stan);
+}
+function zamPtaszek(z) {
+  if (!S.user) { pokazProfile(); return; }
+  if (z.status === 'INNA' || z.status === 'BRAK') { zamOdhacz(z, z.status); return; }
+  var cofnij = z.status === 'OK';
+  z.status = cofnij ? '' : 'OK';
+  z.sprawdzil = cofnij ? '' : S.user;
+  z.sprawdzono = cofnij ? '' : 'teraz';
+  if (cofnij) z.tps = [];
+  zamWToku++;
+  zamRender();
+  zamSrv(zamPoSzybkim).odhaczZamowienie({ id: z.id, status: z.status, tps: z.tps, przyjeto: '', uwagi: cofnij ? '' : z.uwagiMag,
+    kto: S.user, pin: S.pin, widokData: Z.data });
+}
+function zamWszystko() {
+  if (!S.user) { pokazProfile(); return; }
+  Z.pozycje.forEach(function (z) {
+    if (z.dostawca === Z.dost && !z.status) { z.status = 'OK'; z.sprawdzil = S.user; z.sprawdzono = 'teraz'; }
+  });
+  zamWToku++;
+  zamRender();
+  zamSrv(zamPoSzybkim).odhaczWszystkie({ data: Z.data, dostawca: Z.dost, kto: S.user, pin: S.pin, widokData: Z.data });
+}
+
+function zamPoZmianie(msg, poOk) {
+  return function (res) {
+    zamZajety = false;
+    if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd zapisu.', false); return; }
+    Z.chce = res.stan.data;
+    zamUstaw(res.stan);
+    if (poOk) poOk();
+    toast('✅ ' + msg, true);
+  };
+}
+
+/* ---------- szczegoly pozycji: inna ilosc, brak, TPS, uwagi ---------- */
+function zamOdhacz(z, st) {
+  if (!S.user) { pokazProfile(); return; }
+  ZO = { z: z, st: st || '' };
+  $('zoTytul').textContent = z.towar;
+  $('zoOpis').innerHTML = esc(z.dostawca) + ' · ' + esc(dataLadna(z.data)) +
+    '<div class="big">Zamówiono: ' + zamFmt(z.ilosc) + ' ' + esc(z.jedn) + '</div>';
+  $('zoIle').value = z.status === 'INNA' ? z.przyjeto : '';
+  $('zoUwagi').value = z.uwagiMag || '';
+  zamChipsRysuj('zoUwagi', 'zoChips', ZAM_CHIPS_POZ);
+  $('zoTps').innerHTML = '';
+  (z.tps.length ? z.tps : ['']).forEach(zoTpsDodaj);
+  $('zoCofnij').style.display = z.status ? '' : 'none';
+  $('zoEdytuj').style.display = pelne() ? '' : 'none';
+  zoSt(ZO.st);
+  pokaz('mZamOdh');
+}
+function zoSt(st) {
+  ZO.st = st;
+  var b = document.querySelectorAll('#zoStatusy button');
+  for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-s') === st);
+  $('zoIleWrap').style.display = st === 'INNA' ? '' : 'none';
+  $('zoTpsWrap').style.display = st === 'BRAK' ? 'none' : '';
+}
+function zoTpsDodaj(v) {
+  var d = document.createElement('div');
+  d.className = 'zTpsRow';
+  d.innerHTML = '<input type="date" value="' + esc(v || '') + '"><button type="button">✖</button>';
+  d.querySelector('button').onclick = function () { d.remove(); };
+  $('zoTps').appendChild(d);
+}
+function zoZapisz(cofnij) {
+  if (!ZO || zamZajety) return;
+  if (!cofnij && !ZO.st) { toast('Wybierz, co przyjechało.', false); return; }
+  if (!cofnij && ZO.st === 'INNA' && $('zoIle').value.trim() === '') { toast('Wpisz, ile przyjechało.', false); return; }
+  var tps = [], inp = document.querySelectorAll('#zoTps input');
+  for (var i = 0; i < inp.length; i++) if (inp[i].value) tps.push(inp[i].value);
+  zamZajety = true;
+  zamknij('mZamOdh');
+  toast('Zapisuję…', true);
+  zamSrv(zamPoZmianie(cofnij ? 'Cofnięto odhaczenie.' : 'Zapisano.')).odhaczZamowienie({
+    id: ZO.z.id, status: cofnij ? '' : ZO.st, przyjeto: $('zoIle').value, tps: tps, uwagi: $('zoUwagi').value,
+    kto: S.user, pin: S.pin, widokData: Z.data
+  });
+}
+
+/* ---------- dodawanie calej listy towarow (pelne uprawnienia) ---------- */
+function zamLista(dost) {
+  if (!pelne()) { toast('Zamówienia wpisuje osoba z pełnymi uprawnieniami.', false); return; }
+  zamPodpowiedzi();
+  $('zlData').value = zamPlus(Z.dzis, 1); // domyslnie dostawa na jutro
+  $('zlDost').value = dost || '';
+  $('zlTekst').value = '';
+  $('zlUwagi').value = '';
+  zamJednostki($('zlJedn'), 'kg'); // domyslnie kilogramy
+  zlPodglad();
+  pokaz('mZamLista');
+  (dost ? $('zlTekst') : $('zlDost')).focus();
+}
+// Linia: "towar ilosc [jednostka]", np. "filet z kurczaka 20 kg" albo "jaja 30"
+function zlParsuj() {
+  var ok = [], zle = [];
+  $('zlTekst').value.split('\n').forEach(function (l, i) {
+    l = l.trim();
+    if (!l) return;
+    var uw = '', k = l.search(/\s\/\s*/);
+    if (k >= 0) { uw = l.slice(k).replace(/^\s\/\s*/, '').trim(); l = l.slice(0, k).trim(); }
+    var m = l.match(/^(.*?)[\s;:,\t-]*?(\d+(?:[.,]\d+)?)\s*(szt|kg|kart|opak|pal)?\.?\s*$/i);
+    var towar = m ? m[1].replace(/[\s;:,\t-]+$/, '').trim() : '';
+    if (!m || !towar) { zle.push(i + 1); return; }
+    var j = m[3] ? m[3].toLowerCase() : '';
+    j = j ? (j === 'kg' ? 'kg' : j + '.') : $('zlJedn').value;
+    ok.push({ towar: towar, ilosc: m[2].replace(',', '.'), jedn: j, uwagi: uw });
+  });
+  return { ok: ok, zle: zle };
+}
+function zlPodglad() {
+  var p = zlParsuj(), h = '';
+  if (p.ok.length) h += '<div class="lbl">Rozpoznano ' + p.ok.length + ' poz.</div>' +
+    p.ok.map(function (x) { return '<div>' + esc(x.towar) + ' — <b>' + zamFmt(x.ilosc) + ' ' + esc(x.jedn) + '</b>' + (x.uwagi ? ' <span class="zUwRow">📝 ' + esc(x.uwagi) + '</span>' : '') + '</div>'; }).join('');
+  if (p.zle.length) h += '<div class="zBlad">Brak ilości na końcu linii: ' + p.zle.join(', ') + '</div>';
+  $('zlPodglad').innerHTML = h;
+}
+function zlZapisz() {
+  if (zamZajety) return;
+  var p = zlParsuj();
+  if (!$('zlData').value || !$('zlDost').value.trim()) { toast('Uzupełnij dzień i dostawcę.', false); return; }
+  if (p.zle.length) { toast('Popraw linie: ' + p.zle.join(', ') + ' (na końcu musi być ilość).', false); return; }
+  if (!p.ok.length) { toast('Wpisz co najmniej jeden towar.', false); return; }
+  zamZajety = true;
+  var dost = $('zlDost').value.replace(/\s+/g, ' ').trim().toUpperCase();
+  zamSrv(zamPoZmianie('Dodano ' + p.ok.length + ' poz.', function () {
+    zamknij('mZamLista');
+    Z.dost = dost;
+    zamRender();
+  })).zapiszZamowieniaLista({ data: $('zlData').value, dostawca: dost, pozycje: p.ok, uwagiDost: $('zlUwagi').value, kto: S.user, pin: S.pin, widokData: Z.data });
+}
+
+/* ---------- edycja / usuwanie jednej pozycji (pelne uprawnienia) ---------- */
+function zamForm(z) {
+  if (!pelne() || !z) return;
+  ZF = z;
+  zamUsunPotw = false;
+  zamPodpowiedzi();
+  $('zfData').value = z.data;
+  $('zfDost').value = z.dostawca;
+  $('zfTowar').value = z.towar;
+  $('zfIle').value = z.ilosc;
+  $('zfUwagi').value = z.uwagi;
+  zamJednostki($('zfJedn'), z.jedn);
+  $('zfUsun').textContent = '🗑 Usuń pozycję';
+  pokaz('mZamForm');
+}
+function zfZapisz() {
+  if (zamZajety || !ZF) return;
+  var d = {
+    id: ZF.id, data: $('zfData').value, dostawca: $('zfDost').value, towar: $('zfTowar').value,
+    ilosc: $('zfIle').value, jedn: $('zfJedn').value, uwagi: $('zfUwagi').value,
+    kto: S.user, pin: S.pin, widokData: Z.data
+  };
+  if (!d.data || !d.dostawca.trim() || !d.towar.trim() || !d.ilosc) { toast('Uzupełnij dzień, dostawcę, towar i ilość.', false); return; }
+  zamZajety = true;
+  zamSrv(zamPoZmianie('Zapisano.', function () { zamknij('mZamForm'); })).zapiszZamowienie(d);
+}
+function zfUsun() {
+  if (!ZF || zamZajety) return;
+  if (!zamUsunPotw) { zamUsunPotw = true; $('zfUsun').textContent = '🗑 Na pewno? Dotknij jeszcze raz'; return; }
+  zamZajety = true;
+  zamknij('mZamForm');
+  zamSrv(zamPoZmianie('Usunięto.')).usunZamowienie({ id: ZF.id, kto: S.user, pin: S.pin, widokData: Z.data });
+}
+
+/* ---------- przejscie do wpisu pojemnikow i palet tego samego dostawcy ---------- */
+// Szuka dostawcy z zamowien na liscie pojemnikow (ta sama nazwa, a jak nie ma - nazwa zawierajaca te druga)
+function zamPodmiot(n) {
+  var q = N(n), lista = D.dostawcy || [];
+  var t = lista.filter(function (x) { return N(x) === q; })[0];
+  if (!t) {
+    var p = lista.filter(function (x) { return N(x).indexOf(q) >= 0 || q.indexOf(N(x)) >= 0; });
+    if (p.length === 1) t = p[0];
+  }
+  return t || '';
+}
+function zamPojBtn(n) {
+  var p = zamPodmiot(n), info = '';
+  if (p) {
+    var dz = dzisDla('Dostawca', p).filter(function (x) { return x.prz || x.wyd; });
+    info = dz.length
+      ? '<div class="today yes"><span class="tLbl">Dziś</span>' + dz.map(function (x) { return opisDnia('Dostawca', x); }).join('') + '</div>'
+      : '<div class="today">Dziś: brak wpisu pojemników / palet</div>';
+  } else info = '<div class="today">Nie ma go jeszcze na liście pojemników</div>';
+  var usz = U.lista.filter(function (x) { return N(x.dostawca) === N(p || n) && x.data === Z.data; });
+  if (usz.length) info += '<div class="today" style="color:#fcd34d">⚠ uszkodzone palety: ' + usz.map(function (x) { return x.ilosc + ' × ' + esc(kr(x.opak)); }).join(', ') + '</div>';
+  return '<button class="zPoj" data-a="poj"><b>📦 Pojemniki i palety – ' + esc(p || n) + ' →</b>' + info + '</button>';
+}
+function zamDoPojemnikow(n) {
+  if (!S.user) { pokazProfile(); return; }
+  var p = zamPodmiot(n);
+  if (p) { otworzWpis(p, 'Dostawca'); return; }
+  widok('lista');
+  kategoria('Dostawca');
+  $('szukaj').value = n;
+  renderLista();
+  toast(pelne() ? 'Nie ma dostawcy ' + n + ' na liście pojemników – dodaj go przyciskiem „+ Nowy”.' : 'Nie ma dostawcy ' + n + ' na liście pojemników – poproś kierownika o dodanie.', false);
+}
+
+/* ---------- uwagi do calej dostawy ---------- */
+var ZAM_CHIPS_POZ = ['⚠ Krótki termin', 'Uszkodzone opakowanie', 'Za ciepłe', 'Brak etykiety', 'Zła jakość'];
+var ZAM_CHIPS_DOST = ['Spóźniona dostawa', '⚠ Krótki termin', 'Uszkodzone palety', 'Za ciepłe auto', 'Brak dokumentów (WZ)', 'Brudne pojemniki'];
+function zamMaUwagi(n) { var u = Z.uwagi[n]; return !!(u && (u.zam || u.mag)); }
+function zamUwagiBox(n) {
+  var u = Z.uwagi[n] || {}, h = '';
+  if (u.zam) h += (pelne() ? '<button class="zUw zam" data-a="uwz">' : '<div class="zUw zam">') +
+    '📢 <b>Uwagi do zamówienia:</b> ' + esc(u.zam) + (u.zamKto ? '<small>' + esc(u.zamKto) + (pelne() ? ' · dotknij, żeby zmienić' : '') + '</small>' : '') + (pelne() ? '</button>' : '</div>');
+  if (u.mag) h += '<button class="zUw mag" data-a="uwm">📝 <b>Uwagi magazynu:</b> ' + esc(u.mag) +
+    '<small>' + esc(u.magKto || '') + (u.kiedy ? ' · ' + esc(u.kiedy) : '') + ' · dotknij, żeby zmienić</small></button>';
+  else h += '<button class="zUw pusty" data-a="uwm">📝 Dodaj uwagi magazynu do tej dostawy (spóźnienie, krótki termin, uszkodzenia…)</button>';
+  return h;
+}
+function zamUw(typ) {
+  if (!S.user) { pokazProfile(); return; }
+  if (typ === 'zam' && !pelne()) return;
+  var u = Z.uwagi[Z.dost] || {};
+  ZU = { typ: typ, dost: Z.dost };
+  $('zuTytul').textContent = typ === 'zam' ? '📢 Uwagi do zamówienia' : '📝 Uwagi magazynu';
+  $('zuOpis').textContent = Z.dost + ' · ' + dataLadna(Z.data) + (typ === 'zam' ? ' · widzą je magazynierzy' : '');
+  $('zuTekst').value = (typ === 'zam' ? u.zam : u.mag) || '';
+  if (typ === 'mag') zamChipsRysuj('zuTekst', 'zuChips', ZAM_CHIPS_DOST); else $('zuChips').innerHTML = '';
+  pokaz('mZamUw');
+}
+function zuZapisz() {
+  if (!ZU || zamZajety) return;
+  zamZajety = true;
+  zamknij('mZamUw');
+  toast('Zapisuję…', true);
+  zamSrv(zamPoZmianie('Zapisano uwagi.')).zapiszUwagiDostawy({ data: Z.data, dostawca: ZU.dost, typ: ZU.typ, tekst: $('zuTekst').value,
+    kto: S.user, pin: S.pin, widokData: Z.data });
+}
+// szybkie przyciski: dotkniecie dopisuje / usuwa tekst w polu
+function zamChipsRysuj(poleId, boxId, lista) {
+  $(boxId).innerHTML = lista.map(function (t) { return '<button type="button" class="zChip" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+  $(boxId).onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-t]') : null;
+    if (!b) return;
+    var t = b.getAttribute('data-t'), pole = $(poleId);
+    var czesci = pole.value.split(/\s*·\s*/).filter(function (x) { return x.trim(); });
+    var i = czesci.indexOf(t);
+    if (i >= 0) czesci.splice(i, 1); else czesci.push(t);
+    pole.value = czesci.join(' · ');
+    zamChipsOdswiez(poleId, boxId);
+  };
+  zamChipsOdswiez(poleId, boxId);
+}
+function zamChipsOdswiez(poleId, boxId) {
+  var czesci = $(poleId).value.split(/\s*·\s*/), b = $(boxId).querySelectorAll('button[data-t]');
+  for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', czesci.indexOf(b[i].getAttribute('data-t')) >= 0);
+}
+
+/* ---------- ustawienia szybkiego liczenia sald (zakladka Salda, pelne uprawnienia) ---------- */
+(function () {
+  var box = document.createElement('div');
+  box.className = 'box'; box.id = 'podsBox'; box.style.display = 'none';
+  box.innerHTML = '<div class="lbl">⚙️ Szybkie liczenie sald</div>' +
+    '<div class="legend" id="podsOpis" style="margin-top:0"></div>' +
+    '<div class="g2" style="margin-top:8px"><button class="opt" id="podsTak" onclick="podsUstaw(true)">Podsumowania: WŁ.</button>' +
+    '<button class="opt" id="podsNie" onclick="podsUstaw(false)">WYŁ. (stary sposób)</button></div>' +
+    '<button class="wide" style="margin-top:8px" onclick="podsPrzelicz()">↻ Przelicz salda od nowa</button>';
+  $('vSalda').appendChild(box);
+})();
+var podsZajety = false;
+function podsPokaz(u) {
+  if (!u) return;
+  $('podsTak').className = 'opt' + (u.wl ? ' on' : '');
+  $('podsNie').className = 'opt' + (u.wl ? '' : ' on');
+  $('podsOpis').innerHTML = (u.wl
+    ? 'Zamknięte miesiące są liczone z gotowych podsumowań (' + u.ile + ' tabel) – aplikacja nie czyta ich za każdym razem.'
+    : 'Wyłączone: salda liczone za każdym razem ze wszystkich tabel od 10.2026.') +
+    ' Tabele miesięczne zostają bez zmian.' + (u.archData ? ' Ostatnia archiwizacja zamówień: ' + esc(dataLadna(u.archData)) + '.' : '');
+}
+function podsOdswiez() {
+  var b = $('podsBox');
+  b.style.display = pelne() ? '' : 'none';
+  if (pelne()) google.script.run.withSuccessHandler(podsPokaz).pobierzUstawieniaPods({});
+}
+function podsWyslij(d, msg) {
+  if (podsZajety) return;
+  podsZajety = true;
+  toast('Przeliczam salda…', true);
+  google.script.run
+    .withFailureHandler(function (e) { podsZajety = false; toast('Błąd: ' + (e && e.message ? e.message : e), false); })
+    .withSuccessHandler(function (res) {
+      podsZajety = false;
+      if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); return; }
+      if (res.stan) ustaw(res.stan);
+      podsPokaz(res.ustawienia);
+      toast('✅ ' + msg, true);
+    }).ustawPodsumowania(Object.assign(d, { kto: S.user, pin: S.pin }));
+}
+function podsUstaw(wl) { podsWyslij({ wl: wl }, wl ? 'Włączono podsumowania.' : 'Wyłączono – salda liczone starym sposobem.'); }
+function podsPrzelicz() { podsWyslij({ akcja: 'przelicz' }, 'Salda przeliczone od nowa.'); }
+
+/* ---------- PDF zamowien (caly dzien albo jeden dostawca) ---------- */
+function zamPdf(dost) {
+  var b = $('zPdfBtn');
+  if (b) { b.disabled = true; b.textContent = 'Tworzę PDF…'; }
+  google.script.run
+    .withFailureHandler(function (e) { toast('Nie udało się utworzyć PDF: ' + (e && e.message ? e.message : e), false); zamRender(); })
+    .withSuccessHandler(function (res) {
+      zamRender();
+      if (res && res.druk) { toast('📄 Otwarto PDF – zapisz albo udostępnij z okna drukowania.', true); return; }
+      if (!res || !res.base64) { toast('Nie udało się utworzyć PDF.', false); return; }
+      var bin = atob(res.base64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      a.download = res.nazwa;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('PDF pobrany: ' + res.nazwa, true);
+    }).raportZamowienPDF({ data: Z.data, dostawca: dost || '', kto: S.user || '' });
+}
+
+/* ---------- uszkodzone palety (wpis palet od dostawcy, kierunek "przywiezione") ---------- */
+var U = { lista: [] };
+var USZ_CHIPS = ['Pęknięta deska', 'Brak klocka', 'Złamana', 'Mokra / brudna', 'Opisane przez kierowcę na WZ'];
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.uszBtn{width:100%;margin-top:10px;padding:12px;border-radius:12px;font-weight:800;color:#fcd34d;border:1px dashed rgba(245,158,11,.6);background:transparent}' +
+    '.uszBox{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--amber);background:rgba(245,158,11,.1)}' +
+    '.uszBox .lbl{margin-top:4px}.uszRow{font-size:.85rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;gap:8px;align-items:flex-start}' +
+    '.uszRow div{flex:1}.uszRow b{color:#fcd34d}.uszRow button{padding:4px 10px;color:#fca5a5}';
+  document.head.appendChild(st);
+  var w = document.createElement('div');
+  w.id = 'uszWrap'; w.style.display = 'none';
+  w.innerHTML = '<button type="button" class="uszBtn" id="uszPokaz" onclick="uszRozwin(true)">⚠ Są uszkodzone palety?</button>' +
+    '<div class="uszBox" id="uszBox" style="display:none">' +
+    '<div class="lbl">⚠ W tym uszkodzone – nie liczą się do salda</div>' +
+    '<input type="number" inputmode="numeric" pattern="[0-9]*" id="uszIle" class="qty" placeholder="0">' +
+    '<div class="legend">W „Ile sztuk?” wpisz wszystkie przywiezione palety. Do salda pójdą tylko dobre, uszkodzone zapiszą się osobno.</div>' +
+    '<div class="lbl">Opis uszkodzenia</div><input type="text" id="uszOpis" placeholder="np. jak opisał kierowca" autocomplete="off" oninput="zamChipsOdswiez(\'uszOpis\',\'uszChips\')">' +
+    '<div class="zChips" id="uszChips"></div>' +
+    '<button type="button" class="clear" style="color:#94a3b8" onclick="uszRozwin(false)">Jednak bez uszkodzonych</button></div>' +
+    '<div id="uszHist"></div>';
+  var b = $('btnZapisz');
+  b.parentNode.insertBefore(w, b);
+})();
+function uszDotyczy() { return S.typ === 'Dostawca' && S.opak && S.opak !== 'Pojemniki E2' && S.przyj; }
+function uszRozwin(tak) {
+  $('uszBox').style.display = tak ? '' : 'none';
+  $('uszPokaz').style.display = tak ? 'none' : '';
+  if (tak) { zamChipsRysuj('uszOpis', 'uszChips', USZ_CHIPS); $('uszIle').focus(); }
+  else { $('uszIle').value = ''; $('uszOpis').value = ''; }
+}
+function uszWidok() {
+  var tak = uszDotyczy();
+  $('uszWrap').style.display = tak ? '' : 'none';
+  if (!tak && $('uszBox').style.display !== 'none') uszRozwin(false);
+  uszHistoria();
+}
+// Ostatnie uszkodzone palety tego dostawcy (30 dni)
+function uszHistoria() {
+  var box = $('uszHist');
+  if (!box) return;
+  if (S.typ !== 'Dostawca') { box.innerHTML = ''; return; }
+  var od = zamPlus(Z.dzis || new Date().toISOString().substring(0, 10), -30);
+  var l = U.lista.filter(function (x) { return N(x.dostawca) === N(S.podmiot) && x.data >= od; });
+  box.innerHTML = l.length ? '<div class="uszBox"><div class="lbl" style="margin-top:0">⚠ Uszkodzone palety od ' + esc(S.podmiot) + ' (30 dni)</div>' +
+    l.map(function (x) { return '<div class="uszRow"><div><b>' + x.ilosc + ' × ' + esc(kr(x.opak)) + '</b> · ' + esc(dataLadna(x.data)) + ' – ' + esc(x.opis) +
+      '<br><span class="muted">' + esc(x.kto) + '</span></div></div>'; }).join('') + '</div>' : '';
+}
+function uszWartosc() {
+  if (!uszDotyczy() || $('uszBox').style.display === 'none') return 0;
+  return parseInt($('uszIle').value, 10) || 0;
+}
+function uszWyslij() {
+  var u = S.uszk;
+  if (!u) return;
+  google.script.run
+    .withFailureHandler(function (e) { toast('Nie zapisano uszkodzonych: ' + (e && e.message ? e.message : e), false); })
+    .withSuccessHandler(function (res) {
+      if (!res || res.status !== 'OK') { toast('Nie zapisano uszkodzonych: ' + ((res && res.message) || 'błąd'), false); return; }
+      S.uszk = null;
+      U.lista = res.lista || [];
+      uszRozwin(false);
+      $('wIlosc').value = '';
+      uszHistoria();
+      if (S.widok === 'salda') uszSalda();
+      toast('⚠ Zapisano uszkodzone: ' + u.ilosc + ' × ' + kr(u.opak) + (u.dobre ? ' (do salda poszło ' + u.dobre + ' dobrych)' : ' (do salda nic)'), true);
+    }).zapiszUszkodzonePalety({ dostawca: u.podmiot, opak: u.opak, ilosc: u.ilosc, opis: u.opis, dzien: u.dzien, kto: S.user, pin: S.pin });
+}
+var uszZapiszOrg = zapisz;
+zapisz = function (tryb) {
+  var u = uszWartosc();
+  if (!u || tryb) { if (!u) S.uszk = null; return uszZapiszOrg(tryb); }
+  if (!S.user) { pokazProfile(); return; }
+  if (S.zajety) return;
+  var cal = parseInt($('wIlosc').value, 10) || 0;
+  if (u > cal) { toast('Uszkodzonych nie może być więcej niż wszystkich przywiezionych (' + cal + ').', false); return; }
+  if (!$('uszOpis').value.trim()) { toast('Opisz uszkodzenie (np. jak opisał kierowca).', false); return; }
+  S.uszk = { ilosc: u, opis: $('uszOpis').value.trim(), opak: S.opak, podmiot: S.podmiot, dzien: S.wczoraj ? S.dzien : '', dobre: cal - u, cal: cal };
+  if (cal - u > 0) { $('wIlosc').value = cal - u; uszZapiszOrg(''); }
+  else uszWyslij();
+};
+var uszPoZapisieOrg = poZapisie;
+poZapisie = function (res) {
+  var u = S.uszk;
+  uszPoZapisieOrg(res);
+  if (!u) return;
+  if (res && res.status === 'OK') uszWyslij();
+  else if (!res || res.status !== 'JUZ_WPISANE') { S.uszk = null; $('wIlosc').value = u.cal; }
+};
+['renderOpak', 'renderRuch'].forEach(function (n) {
+  var org = window[n];
+  window[n] = function () { org.apply(this, arguments); uszWidok(); };
+});
+var uszOtworzOrg = otworzWpis;
+otworzWpis = function () { S.uszk = null; if ($('uszBox').style.display !== 'none') uszRozwin(false); return uszOtworzOrg.apply(this, arguments); };
+
+// Lista w zakladce Salda (pelne uprawnienia): ostatnie 30 dni, z mozliwoscia usuniecia pomylki
+(function () {
+  var box = document.createElement('div');
+  box.className = 'box'; box.id = 'uszSaldaBox'; box.style.display = 'none';
+  $('vSalda').appendChild(box);
+})();
+function uszSalda() {
+  var box = $('uszSaldaBox');
+  if (!pelne()) { box.style.display = 'none'; return; }
+  var od = zamPlus(Z.dzis || new Date().toISOString().substring(0, 10), -30), l = U.lista.filter(function (x) { return x.data >= od; }), sumy = {};
+  l.forEach(function (x) { var k = x.dostawca + ' · ' + kr(x.opak); sumy[k] = (sumy[k] || 0) + x.ilosc; });
+  box.style.display = '';
+  box.innerHTML = '<div class="lbl">⚠ Uszkodzone palety od dostawców – ostatnie 30 dni</div>' +
+    (l.length ? '<div class="muted" style="margin-bottom:6px">' + Object.keys(sumy).map(function (k) { return esc(k) + ': <b>' + sumy[k] + '</b>'; }).join(' · ') + '</div>' +
+      l.map(function (x) { return '<div class="uszRow"><div><b>' + esc(x.dostawca) + '</b> · ' + x.ilosc + ' × ' + esc(kr(x.opak)) + ' · ' + esc(dataLadna(x.data)) +
+        '<br>' + esc(x.opis) + ' <span class="muted">(' + esc(x.kto) + ')</span></div><button data-id="' + esc(x.id) + '">🗑</button></div>'; }).join('')
+      : '<div class="muted">Brak – nic nie zgłoszono.</div>') +
+    '<div class="legend">Nie liczą się do salda palet. Wszystkie wpisy są w zakładce arkusza „Palety_Uszkodzone”.</div>';
+  box.onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-id]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-ok') !== '1') { b.setAttribute('data-ok', '1'); b.textContent = 'Usunąć?'; return; }
+    google.script.run.withSuccessHandler(function (res) {
+      if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); return; }
+      U.lista = res.lista || []; uszSalda(); toast('Usunięto wpis.', true);
+    }).usunUszkodzone({ id: b.getAttribute('data-id'), kto: S.user, pin: S.pin });
+  };
+}
+google.script.run.withSuccessHandler(function (l) { U.lista = l || []; }).pobierzUszkodzone();
+
+/* ---------- szybka poprawka wpisu: dotkniecie wiersza w "Dzis juz wpisano" ---------- */
+var WE = null, wePotw = false;
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '#wDzis .dzRow{cursor:pointer;position:relative;padding-right:70px}#wDzis .dzRow .weEd{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:.75rem;color:#38bdf8;font-weight:700}';
+  document.head.appendChild(st);
+  var m = document.createElement('div');
+  m.className = 'modal'; m.id = 'mWpisEd';
+  m.innerHTML = '<div class="mc"><h3>✏️ Popraw wpis</h3><div class="muted" id="weOpis"></div>' +
+    '<div id="wePola"></div>' +
+    '<button class="submit" onclick="weZapisz(false)">ZAPISZ</button>' +
+    '<button class="wide" id="weUsun" style="color:#fca5a5" onclick="weZapisz(true)">🗑 Usuń cały wpis</button>' +
+    '<button class="wide" onclick="zamknij(\'mWpisEd\')">✖ Anuluj</button>' +
+    '<div class="legend">Dzisiejsze wpisy może poprawić każdy. Wcześniejsze dni – tylko osoba z pełnymi uprawnieniami. Każda poprawka zapisuje się w notatce komórki.</div></div>';
+  document.body.appendChild(m);
+})();
+function weDzien() {
+  if (!S.wczoraj) return D.dzis || (D && D.dzis) || '';
+  return trasaKierowcy() ? '' : (D.wczorajData || '');
+}
+var weRenderOrg = renderWpisInfo;
+renderWpisInfo = function () {
+  weRenderOrg.apply(this, arguments);
+  var dzien = weDzien();
+  if (!dzien) return;
+  var zrodlo = S.wczoraj ? (D.wczoraj || []) : D.dzisiaj;
+  var dz = zrodlo.filter(function (x) { return x.typ === S.typ && N(x.podmiot) === N(S.podmiot) && (x.prz || x.wyd || x.wpisy.length); });
+  var wiersze = document.querySelectorAll('#wDzis .dzRow');
+  for (var i = 0; i < wiersze.length && i < dz.length; i++) {
+    (function (x, el) {
+      if (!x.prz && !x.wyd) return;
+      el.insertAdjacentHTML('beforeend', '<span class="weEd">✏️ popraw</span>');
+      el.onclick = function () { weOtworz(x, dzien); };
+    })(dz[i], wiersze[i]);
+  }
+};
+function weOtworz(x, dzien) {
+  if (!S.user) { pokazProfile(); return; }
+  if (dzien !== D.dzis && !pelne()) { toast('Wpisy z poprzednich dni może poprawiać tylko osoba z pełnymi uprawnieniami.', false); return; }
+  WE = { x: x, dzien: dzien };
+  wePotw = false;
+  $('weUsun').textContent = '🗑 Usuń cały wpis';
+  $('weOpis').innerHTML = '<b>' + esc(S.podmiot) + '</b> · ' + esc(kr(x.opak)) + ' · ' + esc(dzien === D.dzis ? 'dziś' : dataLadna(dzien));
+  var kol = S.typ === 'Kierowca' ? [false, true] : [true, false];
+  $('wePola').innerHTML = kol.map(function (p) {
+    return '<div class="lbl">' + (p ? '⬇️ ' : '⬆️ ') + esc(et(S.typ, p)) + '</div>' +
+      '<input type="number" inputmode="numeric" pattern="[0-9]*" class="qty" id="we' + (p ? 'P' : 'W') + '" value="' + (p ? x.prz : x.wyd) + '">';
+  }).join('');
+  if (S.typ === 'Dostawca' && x.opak !== 'Pojemniki E2') {
+    var juz = U.lista.filter(function (u) { return N(u.dostawca) === N(S.podmiot) && u.opak === x.opak && u.data === dzien; });
+    $('wePola').innerHTML += '<div class="uszBox"><div class="lbl" style="margin-top:0">⚠ W tym uszkodzone (z liczby „' + esc(et(S.typ, true)) + '”)</div>' +
+      '<input type="number" inputmode="numeric" pattern="[0-9]*" class="qty" id="weU" placeholder="0">' +
+      '<div class="legend">Uszkodzone odejmą się od „' + esc(et(S.typ, true)) + '” i zapiszą osobno – nie liczą się do salda.</div>' +
+      '<div class="lbl">Opis uszkodzenia</div><input type="text" id="weUOpis" placeholder="np. jak opisał kierowca" autocomplete="off" oninput="zamChipsOdswiez(\'weUOpis\',\'weUChips\')">' +
+      '<div class="zChips" id="weUChips"></div>' +
+      (juz.length ? '<div class="legend">Już zapisane uszkodzone tego dnia: ' + juz.map(function (u) { return u.ilosc + ' – ' + esc(u.opis); }).join('; ') + '</div>' : '') + '</div>';
+    zamChipsRysuj('weUOpis', 'weUChips', USZ_CHIPS);
+  }
+  pokaz('mWpisEd');
+}
+function weZapisz(usun) {
+  if (!WE || S.zajety) return;
+  if (usun && !wePotw) { wePotw = true; $('weUsun').textContent = '🗑 Na pewno? Dotknij jeszcze raz'; return; }
+  var p = usun ? 0 : parseInt($('weP').value, 10), w = usun ? 0 : parseInt($('weW').value, 10);
+  if (!(p >= 0) || !(w >= 0)) { toast('Wpisz liczby (0 lub więcej).', false); return; }
+  var uI = (!usun && $('weU')) ? (parseInt($('weU').value, 10) || 0) : 0, uOpis = uI ? $('weUOpis').value.trim() : '';
+  if (uI) {
+    if (uI > p) { toast('Uszkodzonych nie może być więcej niż „' + et(S.typ, true) + '” (' + p + ').', false); return; }
+    if (!uOpis) { toast('Opisz uszkodzenie (np. jak opisał kierowca).', false); return; }
+    p = p - uI;
+  }
+  var uszk = uI ? { ilosc: uI, opis: uOpis, opak: WE.x.opak, podmiot: S.podmiot, dzien: WE.dzien === D.dzis ? '' : WE.dzien, dobre: p } : null;
+  if (!usun && p === WE.x.prz && w === WE.x.wyd) {
+    zamknij('mWpisEd');
+    if (uszk) { S.uszk = uszk; uszWyslij(); }
+    return;
+  }
+  S.zajety = true;
+  zamknij('mWpisEd');
+  toast('Zapisuję poprawkę…', true);
+  google.script.run
+    .withFailureHandler(function (e) { S.zajety = false; toast('Błąd połączenia: ' + (e && e.message ? e.message : e), false); })
+    .withSuccessHandler(function (res) {
+      S.zajety = false;
+      if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd poprawki.', false); return; }
+      ustaw(res.stan);
+      toast(usun ? '🗑 Usunięto wpis.' : '✅ Poprawiono.', true);
+      if (uszk) { S.uszk = uszk; uszWyslij(); }
+    }).poprawWpisDnia({ magazynier: S.user, pin: S.pin, typPodmiotu: S.typ, podmiot: S.podmiot, opak: WE.x.opak, data: WE.dzien,
+      prz: p, wyd: w });
+}
+
+/* ---------- CENNIK (zakladka tylko dla pelnych uprawnien) ---------- */
+// Kurczak, indyk, kaczka, ges, wieprzowina, wolowina: w liscie wpisuje sie cene zakupu, a marze wybiera sie u gory
+// (6 / 10 / 15 / 20 %) - podglad i PDF licza je z ta jedna marza. Reszta to ceny stale wpisywane recznie, bez marzy.
+var C = { lista: [], do99: true, marze: [6, 10, 15, 20], marza: 10, filtr: 'DROB', szukaj: '', zm: {}, wczytano: false, zajety: false };
+try { var _m = parseInt(localStorage.getItem('cen_marza'), 10); if (_m) C.marza = _m; } catch (e) {}
+var CEN_GRUPY = {
+  DROB: ['KURCZAK', 'INDYK', 'KACZKA', 'GĘŚ'],
+  WIEP: ['WIEPRZOWINA'],
+  WOL: ['WOŁOWINA', 'STEKI KONKRET', 'KONKRET CD', 'KONKRET CD ELEMENTY']
+};
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.tabs{display:flex!important;gap:6px}.tabs button{flex:1 1 0;min-width:0}' +
+    '.cFil{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding-bottom:4px}.cFil button{white-space:nowrap;padding:9px 12px;font-weight:800;font-size:.85rem}' +
+    '.cFil button.on{background:var(--blue);border-color:var(--blue);color:#fff}' +
+    '.cMar{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0}' +
+    '.cMar b{font-size:.85rem;margin-right:auto}.cMar button{padding:9px 11px;font-weight:800;border-radius:10px}' +
+    '.cMar button.on{background:rgba(16,185,129,.3);border-color:var(--green);color:#fff}' +
+    '.cKat{color:#f87171;font-weight:800;font-size:.85rem;letter-spacing:.03em;margin:14px 2px 6px;border-bottom:2px solid rgba(248,113,113,.6);padding-bottom:3px}' +
+    '.cRow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center}' +
+    '.cRow.zm{border-color:var(--amber);background:rgba(245,158,11,.08)}.cRow.brak{opacity:.55}' +
+    '.cNaz{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere;cursor:pointer}.cNaz small{display:block;font-weight:400;color:var(--mut);font-size:.72rem}' +
+    '.cRow input{width:84px;flex:0 0 84px;padding:9px 8px;font-size:1rem;text-align:right}' +
+    '.cCena{flex:0 0 78px;text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.02rem;white-space:nowrap}' +
+    '.cCena s{display:block;color:var(--mut);font-weight:600;font-size:.75rem}.cCena .nowa{color:#fcd34d}.cCena .st{color:var(--mut)}.cCena .sl{color:var(--mut);font-weight:600;font-size:.72rem;font-family:inherit}' +
+    '.cKat span{float:right;font-weight:600;font-size:.7rem;letter-spacing:0;color:var(--mut)}' +
+    '.cBar{position:sticky;bottom:8px;z-index:5;display:none;gap:8px;margin-top:10px}.cBar button{flex:1;padding:15px;font-weight:800;border-radius:14px}' +
+    '.cBar .zap{background:var(--green);border-color:var(--green);color:#04150f}';
+  document.head.appendChild(st);
+  var b = document.createElement('button');
+  b.id = 'tabCen'; b.style.display = 'none';
+  b.innerHTML = '💰 Cennik';
+  b.onclick = function () { widok('cen'); };
+  $('tabs').appendChild(b);
+  var v = document.createElement('div');
+  v.id = 'vCen'; v.style.display = 'none';
+  v.innerHTML = '<div class="row"><input type="text" id="cSzukaj" placeholder="🔍 Szukaj w cenniku..." oninput="C.szukaj=this.value;cenRender()">' +
+    '<button class="add" style="color:#fbbf24" onclick="cenPdf()" id="cPdfBtn">📄 PDF</button></div>' +
+    '<div class="cMar" id="cMar"></div>' +
+    '<div class="cFil" id="cFil"></div>' +
+    '<div class="legend" id="cOpis" style="margin:0 2px 4px"></div>' +
+    '<div id="cLista"><div class="empty">Pobieranie cennika...</div></div>' +
+    '<div class="cBar" id="cBar"><button onclick="cenOdrzuc()">✖ Odrzuć</button><button class="zap" id="cZapBtn" onclick="cenZapisz()">ZAPISZ</button></div>';
+  var h = $('vHist');
+  h.parentNode.insertBefore(v, h.nextSibling);
+  var m = document.createElement('div');
+  m.className = 'modal'; m.id = 'mCen';
+  m.innerHTML = '<div class="mc"><h3 id="ceTytul">Pozycja cennika</h3><div class="muted" id="ceOpis"></div>' +
+    '<div class="lbl">Nazwa</div><input type="text" id="ceNazwa" autocomplete="off">' +
+    '<div class="zG2"><div><div class="lbl" id="ceCenaLbl">Cena stała</div><input type="text" inputmode="decimal" id="ceCena" autocomplete="off"></div>' +
+    '<div><div class="lbl">Jednostka</div><select id="ceJedn"><option value="kg">kg</option><option value="szt">szt.</option></select></div></div>' +
+    '<div class="legend">Zostaw puste, jeśli cena ma się nie zmieniać.</div>' +
+    '<div class="lbl">Dostępność</div><div class="g2"><button class="opt" id="ceDost1" onclick="ceDost(true)">✔ Dostępne</button><button class="opt" id="ceDost0" onclick="ceDost(false)">— Chwilowo brak</button></div>' +
+    '<button class="submit" onclick="ceZapisz()">ZAPISZ</button>' +
+    '<button class="wide" id="ceUsun" style="color:#fca5a5" onclick="ceUsun()">🗑 Usuń pozycję z cennika</button>' +
+    '<button class="wide" onclick="zamknij(\'mCen\')">✖ Anuluj</button></div>';
+  document.body.appendChild(m);
+})();
+
+var cenWidokOrg = widok;
+widok = function (w) {
+  if (w === 'cen') {
+    if (!pelne()) { toast('Cennik jest dostępny tylko dla osób z pełnymi uprawnieniami.', false); return; }
+    cenWidokOrg('lista');
+    $('vLista').style.display = 'none';
+    $('vCen').style.display = 'block';
+    $('tabLista').className = '';
+    $('tabCen').className = 'on';
+    S.widok = 'cen';
+    if (!C.wczytano) cenLaduj(); else cenRender();
+    return;
+  }
+  $('vCen').style.display = 'none';
+  $('tabCen').className = '';
+  cenWidokOrg(w);
+};
+var cenPrawaOrg = prawa;
+prawa = function () {
+  cenPrawaOrg();
+  var p = pelne();
+  $('tabCen').style.display = p ? '' : 'none';
+  if (!p) { C.wczytano = false; C.lista = []; C.zm = {}; if (S.widok === 'cen') widok('lista'); }
+};
+
+function cenZl(n) { return n === null || n === undefined ? '—' : Number(n).toFixed(2).replace('.', ','); }
+function cenLiczba(v) {
+  if (v === null || v === undefined || String(v).trim() === '') return null;
+  var n = Number(String(v).replace(',', '.').replace(/\s/g, ''));
+  return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+}
+// zaokraglenie do najblizszej koncowki ,49 albo ,99 (tak samo jak na serwerze)
+function cenZaokr(v) {
+  var f = Math.floor(v), best = null;
+  [f - 0.01, f + 0.49, f + 0.99].forEach(function (x) {
+    if (x <= 0) return;
+    var dx = Math.abs(x - v), db = best === null ? Infinity : Math.abs(best - v);
+    if (dx < db - 1e-9 || (Math.abs(dx - db) < 1e-9 && x > best)) best = x;
+  });
+  return Math.round((best === null ? v : best) * 100) / 100;
+}
+function cenLicz(zakup, marza) {
+  var v = Math.round(zakup * (1 + marza / 100) * 100) / 100;
+  return C.do99 ? cenZaokr(v) : v;
+}
+function cenSrv(ok) {
+  return google.script.run
+    .withFailureHandler(function (e) { C.zajety = false; toast('Błąd połączenia: ' + (e && e.message ? e.message : e), false); cenPasek(); })
+    .withSuccessHandler(function (res) {
+      C.zajety = false;
+      if (!res || res.status !== 'OK') { toast((res && res.message) || 'Błąd.', false); cenPasek(); return; }
+      cenUstaw(res.cennik);
+      if (ok) ok(res);
+    });
+}
+function cenLaduj() { cenSrv().pobierzCennik({ kto: S.user, pin: S.pin }); }
+function cenUstaw(c) {
+  if (!c) return;
+  C.lista = c.pozycje || []; C.do99 = !!c.do99; C.marze = c.marze || C.marze; C.wczytano = true;
+  if (C.marze.indexOf(C.marza) < 0) C.marza = 10;
+  var y = window.scrollY; cenRender(); window.scrollTo(0, y);
+}
+// Pozycja po niezapisanych zmianach. marzowa = cena z ceny zakupu + marza; pozostale = cena stala wpisywana recznie
+function cenPo(p) {
+  var z = C.zm[p.id];
+  if (!p.marzowa) { var c = z ? z.cena : p.cena; return { wart: c, cena: c, zm: !!z }; }
+  var zakup = z ? z.zakup : p.zakup;
+  return { wart: zakup, zakup: zakup, cena: zakup !== null && zakup > 0 ? cenLicz(zakup, C.marza) : p.cena, zm: !!z };
+}
+function cenTeraz(p) { return p.marzowa && p.zakup !== null && p.zakup > 0 ? cenLicz(p.zakup, C.marza) : p.cena; }
+function cenGrupa(p) {
+  if (C.filtr === 'ALL') return true;
+  if (CEN_GRUPY[C.filtr]) return CEN_GRUPY[C.filtr].indexOf(p.kategoria) >= 0;
+  return p.kategoria === C.filtr;
+}
+function cenCenaH(p, s) {
+  if (!p.dostepny) return '<span class="st">—</span>';
+  if (!p.marzowa) return '<span class="sl">stała</span>';
+  var stara = cenTeraz(p);
+  if (s.zm && s.cena !== stara) return '<s>' + cenZl(stara) + '</s><span class="nowa">' + cenZl(s.cena) + '</span>';
+  return s.zakup !== null && s.zakup > 0 ? cenZl(s.cena) : '<span class="st">' + cenZl(s.cena) + '</span>';
+}
+function cenRender() {
+  if (S.widok !== 'cen') return;
+  $('cMar').innerHTML = '<b>Marża cennika</b>' + C.marze.map(function (m) { return '<button class="' + (C.marza === m ? 'on' : '') + '" data-mm="' + m + '">' + m + '%</button>'; }).join('');
+  $('cPdfBtn').textContent = '📄 PDF ' + C.marza + '%';
+  var kats = [];
+  C.lista.forEach(function (p) { if (kats.indexOf(p.kategoria) < 0) kats.push(p.kategoria); });
+  var fil = [['DROB', '🐔 Drób'], ['WIEP', '🐖 Wieprzowina'], ['WOL', '🐄 Wołowina'], ['ALL', 'Wszystko']].concat(kats.map(function (k) { return [k, k.charAt(0) + k.slice(1).toLowerCase()]; }));
+  $('cFil').innerHTML = fil.map(function (f) { return '<button class="' + (C.filtr === f[0] ? 'on' : '') + '" data-f="' + esc(f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
+  $('cOpis').innerHTML = '<b>Kurczak, indyk, kaczka, gęś, wieprzowina, wołowina:</b> wpisujesz <b>cenę zakupu</b>, po prawej cena z marżą ' + C.marza + '%' + (C.do99 ? ' (zaokrąglona do ,49 / ,99)' : '') +
+    '. <b>Pozostałe:</b> cena stała – wpisujesz od razu cenę dla klienta, bez marży. ' +
+    '<label style="white-space:nowrap"><input type="checkbox" id="c99" ' + (C.do99 ? 'checked' : '') + ' onchange="cen99(this.checked)"> zaokrąglaj do ,49 / ,99</label>';
+  var q = N(C.szukaj), h = '', ostKat = '';
+  var l = C.lista.filter(function (p) { return q ? N(p.nazwa + ' ' + p.kategoria).indexOf(q) >= 0 : cenGrupa(p); });
+  function dodaj(k) { return q ? '' : '<button class="link" style="margin:0 0 6px" data-dodaj="' + esc(k) + '">+ Dodaj pozycję: ' + esc(k.toLowerCase()) + '</button>'; }
+  l.forEach(function (p) {
+    if (p.kategoria !== ostKat) {
+      if (ostKat) h += dodaj(ostKat);
+      ostKat = p.kategoria;
+      h += '<div class="cKat">' + esc(p.kategoria) + '<span>' + (p.marzowa ? 'zakup → +' + C.marza + '%' : 'cena stała') + '</span></div>';
+    }
+    var s = cenPo(p), id = esc(p.id);
+    h += '<div class="cRow' + (s.zm ? ' zm' : '') + (p.dostepny ? '' : ' brak') + '">' +
+      '<div class="cNaz" data-ed="' + id + '">' + esc(p.nazwa) + (p.jedn === 'szt' ? ' <span class="muted">/ szt.</span>' : '') +
+      (p.kto && p.kto.indexOf('start') !== 0 ? '<small>' + esc(p.zmieniono) + '</small>' : '') + '</div>' +
+      '<input type="text" inputmode="decimal" autocomplete="off" onfocus="this.select()" data-zak="' + id + '" placeholder="' + (p.marzowa ? 'zakup' : 'cena') + '" value="' + (s.wart === null || s.wart === undefined ? '' : cenZl(s.wart)) + '">' +
+      '<div class="cCena">' + cenCenaH(p, s) + '</div></div>';
+  });
+  if (ostKat) h += dodaj(ostKat);
+  $('cLista').innerHTML = h || '<div class="empty">' + (C.wczytano ? 'Nic nie znaleziono.' : 'Pobieranie cennika...') + '</div>';
+  cenPasek();
+}
+function cenPasek() {
+  var n = Object.keys(C.zm).length;
+  $('cBar').style.display = n ? 'flex' : 'none';
+  $('cZapBtn').textContent = C.zajety ? 'Zapisuję…' : 'ZAPISZ (' + n + ')';
+}
+$('cMar').onclick = function (ev) {
+  var b = ev.target.closest ? ev.target.closest('button[data-mm]') : null;
+  if (!b) return;
+  C.marza = Number(b.getAttribute('data-mm'));
+  try { localStorage.setItem('cen_marza', String(C.marza)); } catch (e) {}
+  var y = window.scrollY; cenRender(); window.scrollTo(0, y);
+};
+$('cFil').onclick = function (ev) {
+  var b = ev.target.closest ? ev.target.closest('button[data-f]') : null;
+  if (!b) return;
+  C.filtr = b.getAttribute('data-f'); C.szukaj = ''; $('cSzukaj').value = '';
+  cenRender(); window.scrollTo(0, 0);
+};
+$('cLista').oninput = function (ev) {
+  var el = ev.target;
+  if (!el.hasAttribute || !el.hasAttribute('data-zak')) return;
+  var id = el.getAttribute('data-zak'), v = cenLiczba(el.value);
+  if (el.value.trim() !== '' && v === null) return;
+  var p = C.lista.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  if (p.marzowa) { if (v === p.zakup) delete C.zm[id]; else C.zm[id] = { zakup: v }; }
+  else { if (v === p.cena) delete C.zm[id]; else C.zm[id] = { cena: v }; }
+  // odswiezamy tylko ten wiersz, zeby nie zgubic kursora
+  var row = el.closest('.cRow'), s = cenPo(p);
+  row.classList.toggle('zm', s.zm);
+  row.querySelector('.cCena').innerHTML = cenCenaH(p, s);
+  cenPasek();
+};
+$('cLista').onclick = function (ev) {
+  var t = ev.target.closest ? ev.target.closest('[data-ed],[data-dodaj]') : null;
+  if (!t) return;
+  if (t.hasAttribute('data-ed')) ceOtworz(t.getAttribute('data-ed'));
+  else ceNowa(t.getAttribute('data-dodaj'));
+};
+function cenOdrzuc() { C.zm = {}; var y = window.scrollY; cenRender(); window.scrollTo(0, y); }
+function cenZapisz() {
+  if (C.zajety) return;
+  function wart(z) { return z.zakup !== undefined ? z.zakup : z.cena; }
+  var zm = Object.keys(C.zm).filter(function (id) { return wart(C.zm[id]) !== null; }).map(function (id) {
+    var z = C.zm[id]; return z.zakup !== undefined ? { id: id, zakup: z.zakup } : { id: id, cena: z.cena };
+  });
+  Object.keys(C.zm).forEach(function (id) { if (wart(C.zm[id]) === null) delete C.zm[id]; }); // wyczyszczone pole = bez zmian
+  if (!zm.length) { cenRender(); return; }
+  C.zajety = true; cenPasek();
+  cenSrv(function () { C.zm = {}; var y = window.scrollY; cenRender(); window.scrollTo(0, y); toast('✅ Zapisano ceny (' + zm.length + ').', true); })
+    .zapiszCennik({ kto: S.user, pin: S.pin, zmiany: zm });
+}
+function cen99(wl) {
+  C.do99 = wl; var y = window.scrollY; cenRender(); window.scrollTo(0, y);
+  cenSrv(function () { toast(wl ? 'Ceny będą zaokrąglane do najbliższej końcówki ,49 lub ,99.' : 'Ceny liczone dokładnie co do grosza.', true); })
+    .ustawCennik99({ kto: S.user, pin: S.pin, wl: wl });
+}
+
+/* --- okno pozycji: cena stala, dostepnosc, nazwa, usuwanie, nowa pozycja --- */
+var CE = null, ceUsunPotw = false;
+function ceDost(tak) { CE.dost = tak; $('ceDost1').className = 'opt' + (tak ? ' on' : ''); $('ceDost0').className = 'opt' + (tak ? '' : ' on'); }
+function ceOtworz(id) {
+  var p = C.lista.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  CE = { p: p, nowa: false }; ceUsunPotw = false;
+  $('ceTytul').textContent = 'Pozycja cennika';
+  var w = p.marzowa ? p.zakup : p.cena;
+  $('ceOpis').innerHTML = esc(p.kategoria) + (p.marzowa ? (p.zakup !== null ? ' · zakup ' + cenZl(p.zakup) + ' → ' + cenZl(cenLicz(p.zakup, C.marza)) + ' przy ' + C.marza + '%' : ' · brak ceny zakupu') : ' · cena stała, bez marży') +
+    (p.kto ? ' · ' + esc(p.kto) + ' ' + esc(p.zmieniono) : '');
+  $('ceCenaLbl').textContent = p.marzowa ? 'Cena zakupu' : 'Cena stała';
+  $('ceNazwa').value = p.nazwa; $('ceCena').value = ''; $('ceCena').placeholder = w === null ? 'wpisz cenę' : 'teraz ' + cenZl(w) + ' – wpisz nową'; $('ceJedn').value = p.jedn;
+  ceDost(p.dostepny);
+  $('ceUsun').style.display = ''; $('ceUsun').textContent = '🗑 Usuń pozycję z cennika';
+  pokaz('mCen');
+}
+function ceNowa(kat) {
+  var wz = C.lista.filter(function (x) { return x.kategoria === kat; })[0];
+  CE = { nowa: true, kat: kat, sek: wz ? wz.sekcja : '' };
+  $('ceTytul').textContent = 'Nowa pozycja – ' + kat;
+  CE.marzowa = !!(wz && wz.marzowa);
+  $('ceOpis').textContent = CE.marzowa ? 'Kategoria z marżą – wpisz cenę zakupu.' : 'Cena stała – bez marży.';
+  $('ceCenaLbl').textContent = CE.marzowa ? 'Cena zakupu' : 'Cena stała';
+  $('ceNazwa').value = ''; $('ceCena').value = ''; $('ceCena').placeholder = 'np. 17,99'; $('ceJedn').value = 'kg';
+  ceDost(true);
+  $('ceUsun').style.display = 'none';
+  pokaz('mCen');
+  $('ceNazwa').focus();
+}
+function ceZapisz() {
+  if (!CE || C.zajety) return;
+  var nazwa = $('ceNazwa').value.replace(/\s+/g, ' ').trim(), cena = cenLiczba($('ceCena').value);
+  if (!nazwa) { toast('Podaj nazwę.', false); return; }
+  var d = { kto: S.user, pin: S.pin };
+  if (CE.nowa) d.nowe = [{ sekcja: CE.sek, kategoria: CE.kat, nazwa: nazwa, jedn: $('ceJedn').value, cena: CE.marzowa ? null : cena, zakup: CE.marzowa ? cena : null }];
+  else {
+    var p = CE.p, z = { id: p.id };
+    if (nazwa !== p.nazwa) z.nazwa = nazwa;
+    if ($('ceJedn').value !== p.jedn) z.jedn = $('ceJedn').value;
+    if (cena !== null && p.marzowa && cena !== p.zakup) z.zakup = cena;
+    if (cena !== null && !p.marzowa && cena !== p.cena) z.cena = cena;
+    if (CE.dost !== p.dostepny) z.dostepny = CE.dost;
+    if (Object.keys(z).length === 1) { zamknij('mCen'); return; }
+    delete C.zm[p.id];
+    d.zmiany = [z];
+  }
+  C.zajety = true; zamknij('mCen');
+  cenSrv(function () { toast('✅ Zapisano.', true); }).zapiszCennik(d);
+}
+function ceUsun() {
+  if (!CE || CE.nowa || C.zajety) return;
+  if (!ceUsunPotw) { ceUsunPotw = true; $('ceUsun').textContent = '🗑 Na pewno usunąć? Dotknij jeszcze raz'; return; }
+  C.zajety = true; zamknij('mCen');
+  cenSrv(function () { toast('🗑 Usunięto pozycję.', true); }).zapiszCennik({ kto: S.user, pin: S.pin, usun: [CE.p.id] });
+}
+function cenPdf() {
+  if (Object.keys(C.zm).length) { toast('Najpierw zapisz albo odrzuć zmiany – PDF bierze ceny z arkusza.', false); return; }
+  var b = $('cPdfBtn'), m = C.marza; b.disabled = true; b.textContent = '…';
+  google.script.run
+    .withFailureHandler(function (e) { b.disabled = false; b.textContent = '📄 PDF ' + m + '%'; toast('Nie udało się utworzyć PDF: ' + (e && e.message ? e.message : e), false); })
+    .withSuccessHandler(function (res) {
+      b.disabled = false; b.textContent = '📄 PDF ' + C.marza + '%';
+      if (res && res.druk) { toast('📄 Otwarto PDF – zapisz albo udostępnij z okna drukowania.', true); return; }
+      if (!res || !res.base64) { toast('Nie udało się utworzyć PDF.', false); return; }
+      var bin = atob(res.base64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      a.download = res.nazwa;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('PDF pobrany (marża ' + m + '%): ' + res.nazwa, true);
+    }).raportCennikPDF({ kto: S.user, pin: S.pin, marza: m });
+}
+
+/* ---------- start i odswiezanie co minute ---------- */
+google.script.run.withSuccessHandler(zamUstaw).pobierzZamowienia('', true);
+setInterval(function () {
+  if (S.zajety || zamZajety || zamWToku || modalOtwarty()) return;
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r || zamWToku) return;
+    if (S.widok === 'zam' && r.data === Z.data) zamUstaw(r);
+    else { if (r.pakiet) Object.keys(r.pakiet).forEach(function (d) { Z.pak[d] = r.pakiet[d]; }); zamLicznik(r.dzisCzeka); }
+  }).pobierzZamowienia(S.widok === 'zam' ? Z.data : '', true);
+}, 60000);
+</script>
+
+</body>
+</html>

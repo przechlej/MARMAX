@@ -64,7 +64,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
   <h2 style="text-align:center">Terminal magazynowy</h2>
   <div class="mut" style="text-align:center">Wybierz siebie z listy.</div>
   <div class="kier" id="lKier"><div class="mut">Pobieranie listy kierowców…</div></div>
-  <button class="link" id="lNowy" onclick="rejNowy()" style="display:none">Nie ma mnie na liście – zarejestruj się</button>
+  <button class="link" id="lNowy" onclick="rejNowy()" style="display:none">Nowy kierowca, nie ma mnie na liście – zarejestruj się</button>
   <div id="lLog" style="display:none">
     <input type="password" inputmode="numeric" id="lPin" placeholder="Twój PIN" autocomplete="off">
     <div style="height:10px"></div>
@@ -78,6 +78,8 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
       <input type="password" inputmode="numeric" id="rPin1" placeholder="Nowy PIN (6 cyfr)" autocomplete="off" maxlength="6">
       <div style="height:8px"></div>
       <input type="password" inputmode="numeric" id="rPin2" placeholder="Powtórz PIN" autocomplete="off" maxlength="6">
+      <div id="rKodBox" style="display:none;margin-top:8px"><div class="mut" style="margin-bottom:4px">Konto kierownika – wpisz jednorazowy kod:</div>
+        <input type="text" id="rKod" placeholder="Jednorazowy kod" autocomplete="off" autocapitalize="characters"></div>
     </div>
     <button class="big nb" id="rBtn" onclick="zarejestruj()">ZAREJESTRUJ</button>
   </div>
@@ -105,6 +107,25 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
   <div class="mut" id="pInfo" style="margin-top:10px;text-align:center"></div>
 </div>
 
+<!-- MENU (gdy konto ma kilka modulow) -->
+<div class="ek" id="ekMenu">
+  <div class="logo"><img src="ikona-192.png" alt=""></div>
+  <h2 style="text-align:center" id="mKto"></h2>
+  <div class="mut" style="text-align:center;margin-bottom:12px">Wybierz, co chcesz zrobić.</div>
+  <button class="big nb" id="mMag" style="margin-bottom:10px" onclick="location.href='magazyn.html'">📦 Magazyn<br><small style="font-weight:400">pojemniki i palety · zamówienia · cennik</small></button>
+  <button class="big" id="mKier" style="margin-bottom:10px" onclick="idzKierowca()">🚚 Pojemniki u klientów</button>
+  <button class="big" id="mSaldo" style="margin-bottom:10px" onclick="pokazSaldo()">📊 Moje saldo z magazynem</button>
+  <button class="link" style="margin-top:14px" onclick="wyloguj()">Wyloguj</button>
+</div>
+
+<!-- MOJE SALDO Z MAGAZYNEM (kierowca, tylko podglad) -->
+<div class="ek" id="ekSaldo">
+  <button class="link" onclick="wrocMenu()">‹ Wróć</button>
+  <h2>Moje saldo z magazynem</h2>
+  <div class="mut" id="sKiedy"></div>
+  <div id="sTresc"><div class="mut">Pobieranie…</div></div>
+</div>
+
 <!-- LISTA PUNKTOW -->
 <div class="ek" id="ekLista">
   <div class="top">
@@ -118,7 +139,8 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
   </div>
   <div class="gps" id="gps"></div>
   <div id="lista"></div>
-  <button class="link" style="margin-top:14px" onclick="wyloguj()">Wyloguj</button>
+  <div class="row" style="margin-top:14px"><button class="link" id="lMenu" onclick="wrocMenu()">☰ Menu</button><button class="link" style="text-align:right" onclick="pokazSaldo()">📊 Moje saldo</button></div>
+  <button class="link" id="lWyl" onclick="wyloguj()">Wyloguj</button>
 </div>
 
 <!-- WIZYTA -->
@@ -172,7 +194,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '1.7';
+var WERSJA = '2.0';
 // Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
 var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
 var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
@@ -214,7 +236,7 @@ function dzien(ts) { var d = new Date(ts); return d.getFullYear() + '-' + (d.get
 var tT = null;
 function toast(t, zly) { var e = $('toast'); e.textContent = t; e.className = 'toast' + (zly ? ' zly' : ''); e.style.display = 'block'; clearTimeout(tT); tT = setTimeout(function () { e.style.display = 'none'; }, zly ? 4500 : 2600); }
 function ekran(id) {
-  ['ekLogin', 'ekPin', 'ekCzeka', 'ekLista', 'ekWiz', 'ekNowy', 'ekDzis'].forEach(function (e) { $(e).className = 'ek' + (e === id ? ' on' : ''); });
+  ['ekLogin', 'ekPin', 'ekCzeka', 'ekMenu', 'ekSaldo', 'ekLista', 'ekWiz', 'ekNowy', 'ekDzis'].forEach(function (e) { $(e).className = 'ek' + (e === id ? ' on' : ''); });
   S.ekran = id; window.scrollTo(0, 0);
   if (id === 'ekLista') rysujListe();
 }
@@ -384,7 +406,9 @@ function post(dane, ms) {
   return new Promise(function (ok, zle) {
     var t = setTimeout(function () { zle(new Error('czas')); }, ms || 25000);
     var fn = { lista: 'kier_lista', rejestruj: 'kier_rejestruj' }[dane.akcja] || 'kier_sync';
-    var body = dane.akcja === 'lista' ? {} : dane.akcja === 'rejestruj' ? { p_nazwa: dane.nazwa, p_pin: dane.pin } : { d: dane };
+    if (dane.akcja === 'api') fn = 'api';
+    var body = dane.akcja === 'lista' ? {} : dane.akcja === 'rejestruj' ? { p_nazwa: dane.nazwa, p_pin: dane.pin, p_kod: dane.kod || null }
+      : dane.akcja === 'api' ? { f: dane.f, a: dane.a || [], kto: dane.kto, pin: dane.pin } : { d: dane };
     fetch(SB_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -394,13 +418,14 @@ function post(dane, ms) {
   });
 }
 function sync(reczny) {
-  if (S.syncTrwa || !S.auth) return;
+  if (S.syncTrwa || !S.auth || !role().k) return;
   if (!navigator.onLine) { S.blad = ''; rysujSync(); if (reczny) toast('Brak internetu – wpisy są bezpieczne w telefonie, wyślą się same.', true); return; }
   S.syncTrwa = true; rysujSync();
   var wiz = S.kol.wizyty.slice(0, 200), nowe = S.kol.nowePunkty.slice();
   post({ akcja: 'sync', kierowca: S.auth.kierowca, pin: S.auth.pin, wersja: WERSJA, wizyty: wiz, nowePunkty: nowe }).then(function (j) {
     if (j.status === 'ZABLOKOWANY') { wyczyscWszystko(); pokazLogin(j.message || 'Konto zablokowane.'); return; }
     if (j.status === 'CZEKA') { pokazCzeka(S.auth.kierowca, S.auth.pin); return; }
+    if (j.status === 'BEZ_PIN') { wyczyscWszystko(); pokazLogin('Ustaw nowy PIN.'); return; }
     if (j.status !== 'OK') {
       S.blad = j.message || 'błąd serwera';
       if (/PIN/.test(S.blad) && !S.kol.wizyty.length && !S.kol.nowePunkty.length) { var k = S.auth.kierowca; S.auth = null; zapiszStan(); pokazLogin('PIN się zmienił – zaloguj się jeszcze raz.', k); }
@@ -431,7 +456,7 @@ function pokazLogin(info, kto) {
   $('lKier').innerHTML = '<div class="mut">Pobieranie listy kierowców…</div>';
   post({ akcja: 'lista' }, 20000).then(function (j) {
     LISTA = (j.kierowcy || []).map(function (k) { return typeof k === 'string' ? { n: k, pin: true } : k; });
-    $('lKier').innerHTML = LISTA.map(function (k) { return '<button data-k="' + esc(k.n) + '">' + esc(k.n) + (k.pin ? '' : '<br><small class="mut">ustaw PIN</small>') + '</button>'; }).join('');
+    $('lKier').innerHTML = LISTA.map(function (k) { return '<button data-k="' + esc(k.n) + '">' + esc(k.n) + (k.pin ? '' : '<br><small class="mut">pierwsze logowanie</small>') + '</button>'; }).join('');
     $('lNowy').style.display = '';
     if (S.kierWyb) wybierzKier(S.kierWyb);
   }).catch(function () { $('lKier').innerHTML = '<div class="mut">Do pierwszego logowania potrzebny jest internet. <button class="link" onclick="pokazLogin()">Spróbuj jeszcze raz</button></div>'; });
@@ -443,7 +468,8 @@ function wybierzKier(n) {
   $('lInfo').textContent = '';
   if (k && !k.pin) {
     $('lLog').style.display = 'none'; $('lRej').style.display = ''; $('rNazwa').style.display = 'none';
-    $('rTyt').textContent = n + ' – pierwsze logowanie, ustaw swój PIN'; $('rPin1').value = ''; $('rPin2').value = ''; $('rPin1').focus();
+    $('rTyt').textContent = n + ' – pierwsze logowanie, ustaw swój PIN'; $('rPin1').value = ''; $('rPin2').value = ''; $('rKod').value = '';
+    $('rKodBox').style.display = k.role && k.role.kier ? '' : 'none'; $('rPin1').focus();
   } else { $('lRej').style.display = 'none'; $('lLog').style.display = ''; $('lPin').focus(); }
 }
 $('lKier').onclick = function (e) { var b = e.target.closest('button[data-k]'); if (b) wybierzKier(b.getAttribute('data-k')); };
@@ -451,7 +477,7 @@ function rejNowy() {
   S.kierWyb = null; S.rejNowy = true;
   [].forEach.call($('lKier').querySelectorAll('button'), function (x) { x.className = ''; });
   $('lLog').style.display = 'none'; $('lRej').style.display = ''; $('rNazwa').style.display = ''; $('rNazwa').value = '';
-  $('rTyt').textContent = 'Nowy kierowca – zarejestruj się'; $('rPin1').value = ''; $('rPin2').value = ''; $('lInfo').textContent = ''; $('rNazwa').focus();
+  $('rKodBox').style.display = 'none'; $('rTyt').textContent = 'Nowy kierowca – zarejestruj się'; $('rPin1').value = ''; $('rPin2').value = ''; $('lInfo').textContent = ''; $('rNazwa').focus();
 }
 function niewyslaneInnego(kto) {
   var stary = wez('auth', null);
@@ -465,8 +491,10 @@ function zarejestruj() {
   var inny = niewyslaneInnego(nazwa.toUpperCase());
   if (inny) { $('lInfo').textContent = 'Na tym telefonie są niewysłane wpisy kierowcy ' + inny + '. Niech on zaloguje się przy zasięgu.'; return; }
   $('rBtn').disabled = true; $('lInfo').textContent = 'Rejestruję…';
-  post({ akcja: 'rejestruj', nazwa: nazwa, pin: p1 }, 30000).then(function (j) {
+  post({ akcja: 'rejestruj', nazwa: nazwa, pin: p1, kod: $('rKod').value.trim() }, 30000).then(function (j) {
+    if (j.status === 'KOD') { $('rKodBox').style.display = ''; $('rKod').focus(); $('lInfo').textContent = j.message; return; }
     if (j.status !== 'OK') { $('lInfo').textContent = j.message || 'Nie udało się.'; return; }
+    if (j.zatwierdzony) { zalogujZ(j.kierowca, p1, function (m) { $('lInfo').textContent = m; }); return; }
     pokazCzeka(j.kierowca, p1);
   }).catch(function () { $('lInfo').textContent = 'Brak połączenia z serwerem. Do rejestracji potrzebny jest internet.'; })
     .then(function () { $('rBtn').disabled = false; });
@@ -481,15 +509,14 @@ function sprawdzZatw() {
   $('cBtn').disabled = true; $('cInfo').textContent = 'Sprawdzam…';
   zalogujZ(c.kierowca, c.pin, function (msg) { $('cInfo').textContent = msg; }).then(function () { $('cBtn').disabled = false; });
 }
-// wspolne logowanie: przy OK startuje aplikacje, przy CZEKA pokazuje ekran oczekiwania
+// wspolne logowanie (wszystkie role): sprawdza osobe i PIN, zapamietuje role, potem start
 function zalogujZ(kto, pin, blad) {
-  return post({ akcja: 'sync', kierowca: kto, pin: pin, wersja: WERSJA, wizyty: [], nowePunkty: [] }, 30000).then(function (j) {
-    if (j.status === 'CZEKA') { pokazCzeka(j.kierowca || kto, pin); blad('Jeszcze nie zatwierdzone. Poproś kierownika.'); return; }
+  return post({ akcja: 'api', f: 'kimJestem', kto: kto, pin: pin }, 30000).then(function (j) {
+    if (j.status === 'CZEKA') { pokazCzeka(kto.toUpperCase(), pin); blad('Jeszcze nie zatwierdzone. Poproś kierownika.'); return; }
     if (j.status !== 'OK') { blad(j.message || 'Nie udało się.'); return; }
     try { localStorage.removeItem('e2_czeka'); } catch (e) {}
-    S.auth = { kierowca: j.kierowca, pin: pin, akt: Date.now() };
-    S.punkty = j.punkty || []; S.scalone = j.scalone || {}; S.ostSync = Date.now(); S.blad = '';
-    zapiszStan(); start();
+    S.auth = { kierowca: j.nazwisko, pin: pin, akt: Date.now(), role: { k: !!j.kierowca, m: !!j.magazynier, kier: !!j.kierownik } };
+    S.blad = ''; zapiszStan(); start(true);
   }).catch(function () { blad('Brak połączenia z serwerem. Potrzebny jest internet.'); });
 }
 function zaloguj() {
@@ -514,12 +541,52 @@ function aktywnosc() { if (S.auth && !zablokowana() && S.ekran !== 'ekPin') { S.
 
 /* ---------- start ---------- */
 var gpsStart = false;
-function start() {
+function role() { var r = (S.auth && S.auth.role) || { k: true }; return { k: r.k || r.kier, m: r.m || r.kier, kier: r.kier, saldo: r.k }; }
+function ileModulow() { var r = role(); return (r.k ? 1 : 0) + (r.m ? 1 : 0); }
+function start(poLogowaniu) {
   if (!S.auth) { if (wez('czeka', null)) { var c = wez('czeka', null); pokazCzeka(c.kierowca, c.pin); return; } pokazLogin(); return; }
   if (zablokowana()) { $('pKto').textContent = S.auth.kierowca; $('pPin').value = ''; $('pInfo').textContent = ''; ekran('ekPin'); return; }
+  var r = role(), menu = /[?&]menu=1/.test(location.search);
+  if (r.m && !r.k) { if (menu) { pokazMenu(); return; } location.replace('magazyn.html'); return; } // sam magazyn
+  if (r.m && r.k && (menu || poLogowaniu || S.ekran !== 'ekLista')) { pokazMenu(); return; }
+  idzKierowca();
+}
+function pokazMenu() {
+  var r = role();
+  $('mKto').textContent = S.auth.kierowca;
+  $('mMag').style.display = r.m ? '' : 'none'; $('mKier').style.display = r.k ? '' : 'none'; $('mSaldo').style.display = r.saldo ? '' : 'none';
+  ekran('ekMenu');
+}
+function wrocMenu() { if (ileModulow() > 1 || !role().k) pokazMenu(); else idzKierowca(); }
+function idzKierowca() {
+  $('lMenu').style.display = ileModulow() > 1 ? '' : 'none';
   ekran('ekLista');
   if (!gpsStart) { gpsStart = true; startGps(); }
   sync();
+}
+function pokazSaldo() {
+  ekran('ekSaldo');
+  var c = wez('saldo', null);
+  if (c) rysujSaldo(c, true);
+  post({ akcja: 'api', f: 'mojeSaldo', kto: S.auth.kierowca, pin: S.auth.pin }, 20000).then(function (j) {
+    if (j.status !== 'OK') { $('sTresc').innerHTML = '<div class="ost">' + esc(j.message || 'Nie udało się pobrać.') + '</div>'; return; }
+    j.kiedy = Date.now(); daj('saldo', j); rysujSaldo(j, false);
+  }).catch(function () { if (!c) $('sTresc').innerHTML = '<div class="mut">Brak internetu – saldo pokaże się, gdy złapiesz zasięg.</div>'; });
+}
+function rysujSaldo(j, stare) {
+  $('sKiedy').textContent = (stare ? 'Z pamięci telefonu, ' : 'Stan na ') + new Date(j.kiedy).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  if (j.brak) { $('sTresc').innerHTML = '<div class="ost">' + esc(j.message) + '</div>'; return; }
+  var kol = j.saldo < 0 ? '#fca5a5' : j.saldo > 0 ? '#6ee7b7' : 'var(--mut)';
+  $('sTresc').innerHTML = '<div class="box" style="display:flex;justify-content:space-between;text-align:center">' +
+    '<div><div class="mut">Pobrałem</div><div class="duzeSaldo">' + j.pobral + '</div></div>' +
+    '<div><div class="mut">Oddałem</div><div class="duzeSaldo">' + j.oddal + '</div></div>' +
+    '<div><div class="mut">Saldo</div><div class="duzeSaldo" style="color:' + kol + '">' + (j.saldo > 0 ? '+' : '') + j.saldo + '</div></div></div>' +
+    (j.pocz ? '<div class="mut">W tym saldo początkowe: ' + j.pocz + '</div>' : '') +
+    '<div class="mut" style="margin:6px 0 10px">Minus = masz jeszcze u siebie pojemniki z magazynu. Liczby wpisuje magazyn.</div>' +
+    (j.dni || []).map(function (d) {
+      return '<div class="wpis"><div class="n"><b>' + esc(d.data.substring(8, 10) + '.' + d.data.substring(5, 7) + '.' + d.data.substring(0, 4)) + '</b></div>' +
+        '<span class="mut">pobrał ' + d.pobral + ' · oddał ' + d.oddal + '</span></div>';
+    }).join('');
 }
 document.addEventListener('click', aktywnosc, true);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { if (zablokowana()) start(); else sync(); } });
