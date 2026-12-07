@@ -650,7 +650,7 @@ function generujRaportPDF_(opcje, DANE) {
 // Zamowienia: ta sama logika co raportZamowienPDF na serwerze, dane dnia z Supabase
 function raportZamowien_(d, R) {
   var teraz = new Date(), data = R.data, filtr = String(d.dostawca || '').trim();
-  var poz = (R.pozycje || []).filter(function (z) { return z.data === data && (!filtr || z.dostawca === filtr); });
+  var poz = (R.pozycje || []).filter(function (z) { return z.data === data && (!filtr || z.dostawca === filtr) && !(filtr && z.zrodlo === 'MAG'); });
   poz.sort(function (a, b) { return a.dostawca !== b.dostawca ? (a.dostawca < b.dostawca ? -1 : 1) : a.row - b.row; });
   var uwD = R.uwagiDost || {};
   var DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
@@ -679,7 +679,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.1';
+var WERSJA = '6.2';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
@@ -1288,6 +1288,9 @@ function pobierzPdf() {
 .zChip{padding:7px 10px;border-radius:20px;font-size:.8rem;font-weight:700}
 .zChip.on{background:rgba(245,158,11,.3);border-color:var(--amber)}
 .zUwRow{color:#fcd34d}
+.zDopTag{display:inline-block;color:#c4b5fd;font-weight:700}
+.zDopAkc{display:flex;gap:8px;margin:-4px 0 10px 44px}.zDopAkc button{flex:1;padding:9px;border-radius:10px;font-weight:800}
+.zDopAkc .tak{background:rgba(16,185,129,.2);border-color:#10b981;color:#6ee7b7}.zDopAkc .nie{color:#fca5a5;border-color:rgba(239,68,68,.6)}
 #zlTekst,#zfTowar,#zlDost,#zfDost{text-transform:uppercase}
 #zlTow .zChip{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.5);color:#e2e8f0}
 </style>
@@ -1374,6 +1377,23 @@ function pobierzPdf() {
   <div class="zChips" id="zuChips"></div>
   <button class="submit" onclick="zuZapisz()">ZAPISZ</button>
   <button class="wide" onclick="zamknij('mZamUw')">✖ Anuluj</button>
+</div></div>
+<div class="modal" id="mDop"><div class="mc">
+  <h3 id="dpTytul">Dopisz przyjęte</h3>
+  <div class="muted" id="dpInfo"></div>
+  <div class="lbl">Dzień dostawy</div>
+  <input type="date" id="dpData">
+  <div id="dpDostWrap"><div class="lbl">Dostawca</div>
+  <input type="text" id="dpDost" list="zDostLista" placeholder="np. KAWSKI" autocomplete="off" style="text-transform:uppercase"></div>
+  <div class="lbl">Co przyjechało – każdy towar w nowej linii, na końcu ilość</div>
+  <textarea id="dpTekst" rows="6" style="text-transform:uppercase" placeholder="KASZANKA 10&#10;BOCZEK ŚW BS 12,5 / bez zamówienia"></textarea>
+  <div class="lbl">Jednostka, gdy nie wpiszesz</div>
+  <select id="dpJedn"></select>
+  <div class="lbl">Uwagi do dostawy (opcjonalnie)</div>
+  <input type="text" id="dpUwagi" placeholder="np. kierowca mówił, że zamówione telefonicznie" autocomplete="off">
+  <div class="zPodglad" id="dpPodglad"></div>
+  <button class="submit" onclick="dpZapisz()">ZAPISZ</button>
+  <button class="wide" onclick="zamknij('mDop')">✖ Anuluj</button>
 </div></div>
 <datalist id="zDostLista"></datalist>
 <datalist id="zTowLista"></datalist>
@@ -1559,11 +1579,12 @@ function zamWidokDnia(grupy) {
     (Z.arch ? '<div class="zInfo">📦 Dzień z archiwum (starszy niż 60 dni) – tylko podgląd i PDF.</div>' : '') + '</div>';
   if (pelne() && !Z.arch) h += '<button class="submit" style="margin:0 0 10px" onclick="zamLista(\'\')">+ Dodaj zamówienie</button>';
   if (n) h += '<button class="link zPdf" id="zPdfBtn" style="margin:0 0 10px" onclick="zamPdf(\'\')">📄 PDF – podgląd dostaw na ten dzień</button>';
+  if (dopMozna()) h += '<button class="link" style="margin:0 0 10px;color:#c4b5fd" onclick="dopOtworz(\'\')">➕ Przyjechała dostawa, której nie ma na liście</button>';
   grupy.forEach(function (g) {
     var gotowe = g.czeka === 0, problem = g.inna + g.brak > 0, zrob = g.poz.length - g.czeka;
     h += '<button class="zDost' + (gotowe && !problem ? ' gotowe' : '') + (problem ? ' problem' : '') + '" data-dost="' + esc(g.nazwa) + '">' +
       '<div class="zDostTop"><div><div class="zDostN">🏢 ' + esc(g.nazwa) + '</div><div class="zInfo">' + g.poz.length + ' poz.' +
-      (g.inna ? ' · ≠ ' + g.inna + ' różnice' : '') + (zamMaUwagi(g.nazwa) ? ' · 📝 uwagi' : '') + (g.brak ? ' · ✖ ' + g.brak + ' brak' : '') + '</div></div>' +
+      (g.inna ? ' · ≠ ' + g.inna + ' różnice' : '') + (zamMaUwagi(g.nazwa) ? ' · 📝 uwagi' : '') + (g.brak ? ' · ✖ ' + g.brak + ' brak' : '') + (g.poz.filter(function (z) { return z.akcept === 'CZEKA'; }).length ? ' · <span class="zDopTag">➕ ' + g.poz.filter(function (z) { return z.akcept === 'CZEKA'; }).length + ' do zatwierdzenia</span>' : '') + '</div></div>' +
       '<div class="zDostP">' + (gotowe ? '✔' : zrob + '/' + g.poz.length) + '</div></div>' +
       '<div class="zPasek"><div style="width:' + Math.round(100 * zrob / g.poz.length) + '%"></div></div></button>';
   });
@@ -1589,15 +1610,18 @@ function zamWidokDostawcy(g) {
     if (z.status && z.sprawdzil) info += (info ? ' · ' : '') + esc(z.sprawdzil) + ' ' + esc(z.sprawdzono);
     if (z.uwagiMag) info += (info ? ' · ' : '') + '<span class="zUwRow">' + esc(z.uwagiMag) + '</span>';
     if (z.uwagi) info += (info ? ' · ' : '') + '📝 ' + esc(z.uwagi);
+    if (z.zrodlo === 'MAG') info = '<span class="zDopTag">➕ dopisane przez ' + esc(z.dodal) + (z.akcept === 'CZEKA' ? ' – czeka na zatwierdzenie' : ' – zatwierdzone') + '</span>' + (info ? ' · ' + info : '');
     var tps = z.tps.map(function (t) { return '<span class="zTps ' + zamTpsKlasa(t, z.data) + '">TPS ' + esc(zamDataKr(t)) + '</span>'; }).join('');
     h += '<div class="zRow' + kl + '">' +
       '<button class="zChk" data-a="chk" data-id="' + id + '">' + znak + '</button>' +
       '<div class="zRowT" data-a="det" data-id="' + id + '"><div class="zTowar">' + esc(z.towar) + '</div>' +
       (info ? '<div class="zInfo">' + info + '</div>' : '') + (tps ? '<div>' + tps + '</div>' : '') + '</div>' +
-      '<div class="zIle">' + zamFmt(z.ilosc) + ' ' + esc(z.jedn) + '</div>' +
-      '<button class="zMore" data-a="det" data-id="' + id + '">⋯</button></div>';
+      '<div class="zIle">' + (z.zrodlo === 'MAG' ? '<small>bez zam.</small>' : zamFmt(z.ilosc) + ' ' + esc(z.jedn)) + '</div>' +
+      '<button class="zMore" data-a="det" data-id="' + id + '">⋯</button></div>' +
+      (z.akcept === 'CZEKA' && pelne() ? '<div class="zDopAkc"><button class="tak" data-a="dopOk" data-id="' + id + '">✓ Zatwierdź</button><button class="nie" data-a="dopNie" data-id="' + id + '">✗ Odrzuć</button></div>' : '');
   });
   h += '<div class="legend">Ptaszek = przyjechało zgodnie z zamówieniem. Inna ilość, brak, daty TPS albo uwagi – dotknij nazwy towaru lub ⋯.</div>';
+  if (dopMozna()) h += '<button class="link" style="color:#c4b5fd" onclick="dopOtworz(Z.dost)">➕ Przyjechało coś, czego nie ma na liście</button>';
   if (pelne()) h += '<button class="link" onclick="zamLista(Z.dost)">+ Dodaj pozycje dla ' + esc(g.nazwa) + '</button>';
   if (pelne() && !(Z.uwagi[g.nazwa] || {}).zam) h += '<button class="link" style="margin-top:8px" onclick="zamUw(\'zam\')">📢 Uwagi do zamówienia dla ' + esc(g.nazwa) + '</button>';
   h += '<button class="link zPdf" id="zPdfBtn" style="margin-top:8px" onclick="zamPdf(Z.dost)">📄 Zamówienie PDF dla ' + esc(g.nazwa) + '</button>';
@@ -1613,6 +1637,7 @@ $('zTresc').onclick = function (ev) {
   if (a === 'poj') { zamDoPojemnikow(Z.dost); return; }
   if (a === 'uwm') { zamUw('mag'); return; }
   if (a === 'uwz') { zamUw('zam'); return; }
+  if (a === 'dopOk' || a === 'dopNie') { dopDecyzja(el.getAttribute('data-id'), a === 'dopOk'); return; }
   var z = Z.pozycje.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
   if (!z) return;
   if (a === 'chk') zamPtaszek(z);
@@ -2606,6 +2631,72 @@ function towDatalista() {
   dl.innerHTML = towDostawcy(towLadny($('zfDost').value)).map(function (t) { return '<option value="' + esc(t.n) + '">'; }).join('');
 }
 document.addEventListener('input', function (e) { if (e.target && e.target.id === 'zfDost') towDatalista(); });
+
+/* ---------- Dopisywanie przez magazyn: towar bez zamowienia / cala dostawa spoza listy (wersja 6.2) ----------
+   Magazynier dopisuje to, co faktycznie przyjechalo. Pozycje czekaja na zatwierdzenie kierownika. */
+var DOP = { dost: '' };
+
+function dopMozna() { return !Z.arch && Z.data <= Z.dzis && Z.data >= zamPlus(Z.dzis, -3); }
+function dopOtworz(dost) {
+  if (!S.user) { pokazProfile(); return; }
+  DOP.dost = dost || '';
+  zamPodpowiedzi();
+  $('dpTytul').textContent = dost ? 'Przyjechało coś spoza listy – ' + dost : 'Dostawa, której nie ma na liście';
+  $('dpData').value = dopMozna() ? Z.data : Z.dzis;
+  $('dpData').max = Z.dzis; $('dpData').min = zamPlus(Z.dzis, -3);
+  $('dpDost').value = dost || ''; $('dpDost').readOnly = !!dost; $('dpDostWrap').style.display = dost ? 'none' : '';
+  $('dpTekst').value = ''; $('dpUwagi').value = '';
+  zamJednostki($('dpJedn'), 'kg');
+  $('dpInfo').textContent = pelne() ? 'Jako kierownik dopisujesz od razu zatwierdzone.' : 'Dopisane pozycje zobaczy kierownik i zatwierdzi albo odrzuci.';
+  dpPodglad();
+  pokaz('mDop');
+  if (typeof towLaduj === 'function') towLaduj(dpPodglad);
+  (dost ? $('dpTekst') : $('dpDost')).focus();
+}
+function dpParsuj() {
+  var ok = [], zle = [];
+  $('dpTekst').value.split('\n').forEach(function (l, i) {
+    l = l.trim(); if (!l) return;
+    var uw = '', k = l.search(/\s\/\s*/);
+    if (k >= 0) { uw = l.slice(k).replace(/^\s\/\s*/, '').trim(); l = l.slice(0, k).trim(); }
+    var m = l.match(/^(.*?)[\s;:,\t-]*?(\d+(?:[.,]\d+)?)\s*(szt|kg|kart|opak|pal)?\.?\s*$/i);
+    var towar = m ? m[1].replace(/[\s;:,\t-]+$/, '').trim() : '';
+    if (!m || !towar) { zle.push(i + 1); return; }
+    var j = m[3] ? m[3].toLowerCase() : '';
+    ok.push({ towar: towar, ilosc: m[2].replace(',', '.'), jedn: j ? (j === 'kg' ? 'kg' : j + '.') : $('dpJedn').value, uwagi: uw });
+  });
+  return { ok: ok, zle: zle };
+}
+function dpPodglad() {
+  var p = dpParsuj(), dost = String($('dpDost').value || '').replace(/\s+/g, ' ').trim().toUpperCase(), h = '';
+  var juz = {};
+  ((Z.pak[$('dpData').value] || {}).pozycje || ($('dpData').value === Z.data ? Z.pozycje : [])).forEach(function (z) { if (z.dostawca === dost) juz[z.towar] = 1; });
+  if (p.ok.length) h += '<div class="lbl">Przyjęto ' + p.ok.length + ' poz.:</div>' + p.ok.map(function (x) {
+    var kan = (typeof towKanon === 'function' && dost) ? towKanon(dost, x.towar) : null, n = kan || String(x.towar).toUpperCase();
+    return '<div><b>' + esc(n) + '</b> — <b>' + zamFmt(x.ilosc) + ' ' + esc(x.jedn) + '</b>' +
+      (juz[n] ? ' <span class="zBlad">już jest na liście – użyj „Inna ilość”</span>' : '') +
+      (x.uwagi ? ' <span class="zUwRow">📝 ' + esc(x.uwagi) + '</span>' : '') + '</div>';
+  }).join('');
+  if (p.zle.length) h += '<div class="zBlad">Brak ilości na końcu linii: ' + p.zle.join(', ') + '</div>';
+  $('dpPodglad').innerHTML = h;
+}
+function dpZapisz() {
+  if (zamZajety) return;
+  var p = dpParsuj(), dost = String($('dpDost').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
+  if (!$('dpData').value || !dost) { toast('Uzupełnij dzień i dostawcę.', false); return; }
+  if (p.zle.length) { toast('Popraw linie: ' + p.zle.join(', ') + ' (na końcu musi być ilość).', false); return; }
+  if (!p.ok.length) { toast('Wpisz, co przyjechało.', false); return; }
+  zamZajety = true;
+  zamSrv(zamPoZmianie('Dopisano.', function () { zamknij('mDop'); Z.dost = dost; zamRender(); }))
+    .dopiszPrzyjete({ data: $('dpData').value, dostawca: dost, pozycje: p.ok, uwagiDost: $('dpUwagi').value, kto: S.user, pin: S.pin, widokData: $('dpData').value });
+}
+function dopDecyzja(id, ok) {
+  if (zamZajety) return;
+  zamZajety = true;
+  zamSrv(zamPoZmianie(ok ? 'Zatwierdzono.' : 'Odrzucono.')).zatwierdzDopisane({ id: id, ok: ok, kto: S.user, pin: S.pin, widokData: Z.data });
+}
+document.addEventListener('input', function (e) { if (e.target && /^dp(Tekst|Dost|Data)$/.test(e.target.id)) dpPodglad(); });
+document.addEventListener('change', function (e) { if (e.target && /^dp(Jedn|Dost|Data)$/.test(e.target.id)) dpPodglad(); });
 
 menuPokaz(true);
 </script>

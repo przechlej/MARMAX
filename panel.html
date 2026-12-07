@@ -67,6 +67,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
   <button id="tPunkty" onclick="zakladka('punkty')">🏪 Punkty</button>
   <button id="tTowary" onclick="zakladka('towary')">📦 Towary</button>
 </div>
+<div id="dopBan"></div>
 <div id="tresc"><div class="mut">Pobieranie…</div></div>
 
 <div class="modal" id="modal"><div class="mc" id="mc"></div></div>
@@ -311,7 +312,35 @@ function towZapisz(btn) {
   });
 }
 
+/* ================= DOPISANE PRZEZ MAGAZYN ================= */
+function dopLaduj() {
+  api('panelDopisane').then(function (j) {
+    P.dop = (j && j.pozycje) || [];
+    $('dopBan').innerHTML = P.dop.length ? '<button class="szer" style="margin:0 0 12px;border-color:#a78bfa;background:rgba(167,139,250,.15);font-weight:800" onclick="dopOkno()">➕ Magazyn dopisał ' +
+      P.dop.length + ' poz. spoza zamówień – do zatwierdzenia</button>' : '';
+    if ($('modal').className.indexOf('on') >= 0 && P.dopOtwarte) dopOkno();
+  }).catch(function () {});
+}
+function dopOkno() {
+  P.dopOtwarte = true;
+  if (!P.dop.length) { zamknij(); P.dopOtwarte = false; return; }
+  var h = '<h3>Dopisane przez magazyn</h3><div class="mut">Towar, który przyjechał bez zamówienia. Zatwierdź albo odrzuć (odrzucone znika z listy dostawy).</div>', ost = '';
+  P.dop.forEach(function (z) {
+    var k = z.data + ' · ' + z.dostawca;
+    if (k !== ost) { h += '<div class="lbl">' + esc(z.data.slice(8, 10) + '.' + z.data.slice(5, 7)) + ' · ' + esc(z.dostawca) + '</div>'; ost = k; }
+    h += '<div class="box" style="margin:6px 0"><b>' + esc(z.towar) + '</b> — <b>' + esc(String(z.przyjeto).replace('.', ',')) + ' ' + esc(z.jedn) + '</b>' +
+      '<div class="mut">dopisał ' + esc(z.dodal) + ' · ' + esc(z.dodano) + (z.uwagiMag ? ' · ' + esc(z.uwagiMag) : '') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="zielony" onclick="dopDecyzja(\'' + esc(z.id) + '\',true)">✓ Zatwierdź</button>' +
+      '<button class="czerwony" onclick="if(potwierdz(this,\'odrz' + esc(z.id) + '\'))dopDecyzja(\'' + esc(z.id) + '\',false)">✗ Odrzuć</button></div></div>';
+  });
+  okno(h + '<button class="szer" onclick="P.dopOtwarte=false;zamknij()">✖ Zamknij</button>');
+  P.dopOtwarte = true;
+}
+function dopDecyzja(id, ok) {
+  zmien('zatwierdzDopisane', { id: id, ok: ok }, function (j) { toast(j.info || 'Zapisano.'); dopLaduj(); });
+}
 menuPokaz(true);
+dopLaduj();
 zakladka('konta');
 </script>
 </body>
