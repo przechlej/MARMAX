@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<script src="menu.js"></script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-180.png">
 <meta charset="UTF-8">
 <title>MARMAX – Magazyn</title>
@@ -112,11 +113,10 @@ tr.klik{cursor:pointer}
 
 <div id="toast"></div>
 <a id="wymus" target="_top" href="./magazyn.html" onclick="zapamietajOdsw()"><span class="wIko">🔄</span><b>Jest nowa wersja aplikacji</b><span>Dotknij ekranu, żeby ją wczytać.</span><span class="wBtn">ODŚWIEŻ</span></a>
-<div id="banner">Jest nowa wersja aplikacji. <a target="_top" href="https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec">Odśwież</a></div>
+<div id="banner">Jest nowa wersja aplikacji. <a target="_top" href="./magazyn.html">Odśwież</a></div>
 
 <div class="top">
   <div class="logo">
-    <img src="https://lh3.googleusercontent.com/d/1j77sBzxK305sVGwZGpjMbSyqwPh0mE-c" alt="" onerror="this.style.display='none'">
     <div><b>POJEMNIKI I PALETY</b><small id="lblData">Ładowanie...</small></div>
   </div>
   <button class="user" id="btnUser" onclick="pokazProfile()">👤 Kto wpisuje?</button>
@@ -2606,6 +2606,8 @@ function towDatalista() {
   dl.innerHTML = towDostawcy(towLadny($('zfDost').value)).map(function (t) { return '<option value="' + esc(t.n) + '">'; }).join('');
 }
 document.addEventListener('input', function (e) { if (e.target && e.target.id === 'zfDost') towDatalista(); });
+
+menuPokaz(true);
 </script>
 </body>
 </html>
