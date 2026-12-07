@@ -172,7 +172,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '1.4';
+var WERSJA = '1.5';
 // Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
 var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
 var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
@@ -314,8 +314,9 @@ function zapiszWizyte() {
   if (!S.wiz) return;
   var z = liczba($('wZ').value), o = liczba($('wO').value);
   if (!z && !o && !S.wiz.potw0) { S.wiz.potw0 = true; $('wZap').textContent = 'Nic nie wpisane – zapisać wizytę z zerami? Dotknij jeszcze raz'; return; }
-  // bez lokalizacji kierowcy przy wizycie (decyzja 07.12.2026) - GPS sluzy tylko do sortowania listy i polozenia nowego punktu
-  var p = punkt(S.wiz.id), w = { id: uid(), punkt: p.id, zost: z, odeb: o, ts: Date.now(), uwagi: $('wUw').value.trim() };
+  // lokalizacja kierowcy w chwili wpisu (kierowcy maja podpisana zgode RODO na GPS)
+  var p = punkt(S.wiz.id), w = { id: uid(), punkt: p.id, zost: z, odeb: o, ts: Date.now(), uwagi: $('wUw').value.trim(),
+    lat: S.pos ? Math.round(S.pos.lat * 1e6) / 1e6 : null, lng: S.pos ? Math.round(S.pos.lng * 1e6) / 1e6 : null };
   S.kol.wizyty.push(w);
   S.moje.unshift({ id: w.id, punkt: p.id, nazwa: p.nazwa, zost: z, odeb: o, ts: w.ts, wyslane: false });
   S.moje = S.moje.filter(function (m) { return Date.now() - m.ts < 3 * 86400000; }).slice(0, 300);
