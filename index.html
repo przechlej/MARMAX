@@ -148,8 +148,10 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '1.0';
-var API = 'https://script.google.com/macros/s/AKfycbw8FR-1XIYaOBkDSivi-Qia_Zt_SujyWDUprE-muI5aAT69llZTRYc9C7Bpu3W3ljgLZA/exec';
+var WERSJA = '1.1';
+// Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
+var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
+var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
 var BLOKADA_GODZ = 12;      // po tylu godzinach bez uzycia aplikacja pyta znowu o PIN
 var PROMIEN_DUBLI = 150;    // m - punkty blizej niz tyle pokazujemy jako "czy to ten?"
 
@@ -356,8 +358,12 @@ function usunWpis(id, b) {
 function post(dane, ms) {
   return new Promise(function (ok, zle) {
     var t = setTimeout(function () { zle(new Error('czas')); }, ms || 25000);
-    fetch(API, { method: 'POST', body: JSON.stringify(dane), redirect: 'follow' }) // bez naglowkow = bez zapytania CORS "preflight"
-      .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); ok(j); })
+    var lista = dane.akcja === 'lista';
+    fetch(SB_URL + '/rest/v1/rpc/' + (lista ? 'kier_lista' : 'kier_sync'), {
+      method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(lista ? {} : { d: dane })
+    }).then(function (r) { return r.json().then(function (j) { return r.ok ? j : { status: 'ERROR', message: 'błąd serwera (' + r.status + ')' }; }); })
+      .then(function (j) { clearTimeout(t); ok(j); })
       .catch(function (e) { clearTimeout(t); zle(e); });
   });
 }
