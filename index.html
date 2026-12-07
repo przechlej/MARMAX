@@ -176,8 +176,8 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
   <h2>Nowy punkt</h2>
   <div class="gps" id="nGps"></div>
   <div id="nDuble"></div>
-  <div class="pole"><div class="lbl">Nazwa klienta *</div><input type="text" id="nNazwa" placeholder="np. Lewiatan Pruszcz, Grunwaldzka" oninput="szukajDubli()" autocomplete="off"></div>
-  <div class="pole"><div class="lbl">Adres</div><input type="text" id="nAdres" placeholder="ulica, nr, miejscowość" autocomplete="off"></div>
+  <div class="pole"><div class="lbl">Nazwa klienta *</div><input type="text" id="nNazwa" placeholder="np. Lewiatan Pruszcz, Grunwaldzka" oninput="szukajDubli();geoSzukaj()" autocomplete="off"><div id="nPodp"></div></div>
+  <div class="pole"><div class="lbl">Adres</div><input type="text" id="nAdres" placeholder="ulica, nr, miejscowość" autocomplete="off" oninput="$('nAdresInfo').textContent=''"><div class="mut" id="nAdresInfo" style="margin-top:4px"></div></div>
   <div class="pole"><div class="lbl">Telefon</div><input type="tel" id="nTel" placeholder="nieobowiązkowe" autocomplete="off"></div>
   <div class="pole"><div class="lbl">Ile E2 jest już u klienta? <small>(przed tą wizytą)</small></div><input type="text" inputmode="numeric" id="nSaldo" placeholder="0" autocomplete="off"></div>
   <button class="big zap" onclick="zapiszPunkt()">DODAJ PUNKT I WPISZ WIZYTĘ</button>
@@ -195,7 +195,7 @@ h2{font-size:1.3rem;margin:4px 0 2px;overflow-wrap:anywhere}
 
 <script>
 'use strict';
-var WERSJA = '2.4';
+var WERSJA = '2.5';
 // Baza: Supabase, projekt marmax-kierowcy, region Frankfurt (UE). Klucz publiczny - pozwala tylko wywolac kier_lista i kier_sync (z PIN-em).
 var SB_URL = 'https://tdbonxtmnhpwatlefdwu.supabase.co';
 var SB_KEY = 'sb_publishable_ty6ZU0ire9_jnkeTOqLpdQ_u7KQ3KgK';
@@ -267,7 +267,7 @@ function startGps() {
     var nowa = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
     var stara = S.pos; S.pos = nowa;
     if (S.ekran === 'ekLista' && (!stara || odl(stara, nowa) > 40 || !$('szukaj').value)) rysujListe();
-    if (S.ekran === 'ekNowy') { pokazGpsNowy(); szukajDubli(); }
+    if (S.ekran === 'ekNowy') { pokazGpsNowy(); szukajDubli(); if (!GEO.tutaj) geoTutaj(); }
     else rysujGps();
   }, function (e) {
     S.pos = null; rysujGps();
@@ -357,7 +357,61 @@ function zadzwon() { var p = S.wiz && punkt(S.wiz.id); if (p && p.tel) location.
 function nowyPunkt() {
   ['nNazwa', 'nAdres', 'nTel', 'nSaldo'].forEach(function (i) { $(i).value = ''; });
   var q = $('szukaj').value.trim(); if (q) $('nNazwa').value = q;
+  GEO.wybrany = null; GEO.lista = []; GEO.tutaj = false; $('nPodp').innerHTML = ''; $('nAdresInfo').textContent = '';
   pokazGpsNowy(); szukajDubli(); ekran('ekNowy');
+  geoTutaj(); if (q) geoSzukaj();
+}
+
+/* ---------- podpowiedzi z mapy (OpenStreetMap / Photon – bez klucza, za darmo) ---------- */
+var GEO = { t: null, nr: 0, lista: [], wybrany: null };
+function geoAdres(p) {
+  var ul = [p.street || '', p.housenumber || ''].join(' ').trim(), m = p.city || p.town || p.village || p.locality || p.district || '';
+  return [ul, [p.postcode || '', m].join(' ').trim()].filter(Boolean).join(', ');
+}
+function geoPobierz(url, nr, poOk) {
+  fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+    if (nr !== GEO.nr) return;
+    poOk((j.features || []).filter(function (f) { return f.properties && f.properties.countrycode === 'PL'; }));
+  }).catch(function () {});
+}
+function geoSzukaj() {
+  clearTimeout(GEO.t);
+  var q = $('nNazwa').value.trim();
+  if (q.length < 3 || !navigator.onLine) { if (q.length < 3) { GEO.lista = []; geoRysuj(); } return; }
+  GEO.t = setTimeout(function () {
+    var nr = ++GEO.nr, poz = S.pos || { lat: 54.35, lng: 18.60 };
+    geoPobierz('https://photon.komoot.io/api/?limit=8&q=' + encodeURIComponent(q) + '&lat=' + poz.lat + '&lon=' + poz.lng, nr, function (l) { GEO.lista = l.slice(0, 5); geoRysuj(); });
+  }, 450);
+}
+// po otwarciu formularza: adres z miejsca, w ktorym stoi kierowca + podpowiedz sklepu obok
+function geoTutaj() {
+  if (!S.pos || !navigator.onLine) return;
+  GEO.tutaj = true;
+  var nr = ++GEO.nr;
+  geoPobierz('https://photon.komoot.io/reverse?limit=5&radius=0.15&lat=' + S.pos.lat + '&lon=' + S.pos.lng, nr, function (l) {
+    if (!l.length) return;
+    if (!$('nAdres').value.trim()) { $('nAdres').value = geoAdres(l[0].properties); $('nAdresInfo').textContent = '📍 adres z Twojej lokalizacji – popraw, jeśli trzeba'; }
+    if (!$('nNazwa').value.trim()) { GEO.lista = l.filter(function (f) { return f.properties.name; }).slice(0, 3); geoRysuj(true); }
+  });
+}
+function geoRysuj(tutaj) {
+  if (!GEO.lista.length) { $('nPodp').innerHTML = ''; return; }
+  $('nPodp').innerHTML = '<div class="mut" style="margin:8px 2px 4px">🗺️ ' + (tutaj ? 'Jesteś przy:' : 'Z mapy – dotknij, a nazwa i adres wpiszą się same:') + '</div>' +
+    GEO.lista.map(function (f, i) {
+      var p = f.properties, c = f.geometry.coordinates, d = S.pos ? odl(S.pos, { lat: c[1], lng: c[0] }) : null;
+      return '<div class="pkt" style="padding:10px" onclick="geoWybierz(' + i + ')"><div class="n"><b>' + esc(p.name || geoAdres(p)) + '</b><span>' +
+        esc(geoAdres(p)) + (d != null ? ' · ' + odlTxt(d) : '') + '</span></div><span style="color:#38bdf8;font-weight:800">✓</span></div>';
+    }).join('');
+}
+function geoWybierz(i) {
+  var f = GEO.lista[i]; if (!f) return;
+  var p = f.properties, c = f.geometry.coordinates;
+  if (p.name) $('nNazwa').value = p.name;
+  $('nAdres').value = geoAdres(p);
+  $('nAdresInfo').textContent = '🗺️ nazwa i adres z mapy';
+  GEO.wybrany = { lat: Math.round(c[1] * 1e6) / 1e6, lng: Math.round(c[0] * 1e6) / 1e6 };
+  GEO.lista = []; geoRysuj(); szukajDubli();
+  $('nTel').focus();
 }
 function pokazGpsNowy() {
   $('nGps').innerHTML = S.pos ? '📍 Lokalizacja zapisze się sama (±' + Math.round(S.pos.acc) + ' m)' + (S.pos.acc > 100 ? ' – <b style="color:#fcd34d">słaba dokładność, najlepiej stań przy kliencie</b>' : '')
@@ -375,7 +429,7 @@ function zapiszPunkt() {
   var nazwa = $('nNazwa').value.replace(/\s+/g, ' ').trim();
   if (nazwa.length < 3) { toast('Wpisz nazwę klienta.', true); $('nNazwa').focus(); return; }
   var p = { id: 'P-' + uid().replace(/[^A-Za-z0-9]/g, '').slice(0, 16), nazwa: nazwa, adres: $('nAdres').value.replace(/\s+/g, ' ').trim(), tel: $('nTel').value.trim(),
-    lat: S.pos ? Math.round(S.pos.lat * 1e6) / 1e6 : null, lng: S.pos ? Math.round(S.pos.lng * 1e6) / 1e6 : null, saldoPocz: liczba($('nSaldo').value), ts: Date.now() };
+    lat: GEO.wybrany ? GEO.wybrany.lat : S.pos ? Math.round(S.pos.lat * 1e6) / 1e6 : null, lng: GEO.wybrany ? GEO.wybrany.lng : S.pos ? Math.round(S.pos.lng * 1e6) / 1e6 : null, saldoPocz: liczba($('nSaldo').value), ts: Date.now() };
   S.kol.nowePunkty.push(p); zapiszStan();
   toast('✓ Dodano punkt: ' + nazwa);
   otworz(p.id);
