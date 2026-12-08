@@ -182,10 +182,12 @@ tr.klik{cursor:pointer}
   <div class="box" id="wDzis"></div>
   <div class="box">
     <div class="lbl">Za który dzień?</div>
-    <div class="g2" id="wDzien">
+    <div class="g2" id="wDzien" style="grid-template-columns:1fr 1fr 1fr">
       <button class="opt on" data-d="0" onclick="dzien(this)">Dziś</button>
       <button class="opt" id="btnInnyDzien" data-d="1" onclick="dzien(this)">Wczoraj</button>
+      <button class="opt" id="btnWlasny" data-d="2" onclick="dzienWlasny()">📅 Inny dzień</button>
     </div>
+    <input type="date" id="wDataWl" style="display:none;margin-top:8px" onchange="dzienWlasnyUstaw()">
     <div id="wOpakWrap">
       <div class="lbl">Co?</div>
       <div class="g4">
@@ -679,7 +681,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.3';
+var WERSJA = '6.4';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
@@ -980,7 +982,10 @@ function renderWpisInfo() {
   if (S.wczoraj) {
     var tr = trasaKierowcy();
     S.dzien = innyDzien();
-    if (tr) {
+    if (S.wlasny) {
+      zrodlo = dzienDane(S.wlasny);
+      naglowek = dataLadna(S.wlasny) + ' – już wpisano';
+    } else if (tr) {
       zrodlo = [{ typ: 'Kierowca', podmiot: S.podmiot, opak: 'Pojemniki E2', prz: tr.prz, wyd: tr.wyd, wpisy: [] }];
       naglowek = 'Trasa z ' + dataLadna(tr.data) + ' – już wpisano';
     } else {
@@ -1036,6 +1041,7 @@ function poZapisie(res) {
     S.trasaWybrana = null; S.wczoraj = false; S.dzien = ''; S.przyj = false;
     ustawDzienUI(); renderRuch();
   }
+  if (S.wlasny) delete DNI[S.wlasny];
   ustaw(res.stan);
   toast('✅ Zapisano. ' + S.podmiot + ' – ' + et(S.typ, S.przyj).toLowerCase() + (bylaData ? ' (' + dataLadna(bylaData) + ')' : ' dziś') + ' razem: ' + res.razem + ' szt.', true);
 }
@@ -2631,6 +2637,53 @@ function towDatalista() {
   dl.innerHTML = towDostawcy(towLadny($('zfDost').value)).map(function (t) { return '<option value="' + esc(t.n) + '">'; }).join('');
 }
 document.addEventListener('input', function (e) { if (e.target && e.target.id === 'zfDost') towDatalista(); });
+
+/* ---------- Wpis za dowolny dzien do 31 dni wstecz (wersja 6.4) ---------- */
+S.wlasny = '';
+var DNI = {};  // podglad wpisow z wybranych dni
+var innyDzienStary = innyDzien;
+innyDzien = function () { return S.wlasny || innyDzienStary(); };
+function dzienDane(d) {
+  if (DNI[d]) return DNI[d];
+  if (!DNI['_' + d]) {
+    DNI['_' + d] = 1;
+    sbApi('pobierzDzien', { data: d }).then(function (R) {
+      delete DNI['_' + d];
+      if (R && R.status === 'OK') { DNI[d] = R.wpisy || []; if (S.wlasny === d && S.widok === 'wpis') renderWpisInfo(); }
+    }).catch(function () { delete DNI['_' + d]; });
+  }
+  return [];
+}
+function dzienWlasny() {
+  var p = $('wDataWl'), dz = D.dzis || '';
+  p.max = dz; p.min = dz ? zamPlus(dz, -31) : '';
+  p.style.display = 'block';
+  if (!p.value) p.value = zamPlus(dz, -2);
+  try { p.showPicker(); } catch (e) { p.focus(); }
+}
+function dzienWlasnyUstaw() {
+  var v = $('wDataWl').value, dz = D.dzis || '';
+  if (!v) return;
+  if (v > dz || v < zamPlus(dz, -31)) { toast('Można wpisać najwyżej 31 dni wstecz. Starsze poprawia kierownik.', false); return; }
+  if (v === dz) { S.wlasny = ''; S.wczoraj = false; S.dzien = ''; }
+  else { S.wlasny = v; S.wczoraj = true; S.dzien = v; delete DNI[v]; }
+  ustawDzienUI(); renderWpisInfo();
+}
+var ustawDzienUIStary = ustawDzienUI;
+ustawDzienUI = function () {
+  var bd = document.querySelectorAll('#wDzien .opt');
+  for (var i = 0; i < bd.length; i++) {
+    var d = bd[i].getAttribute('data-d');
+    bd[i].className = 'opt' + ((d === '2' && S.wlasny) || (d === '1' && S.wczoraj && !S.wlasny) || (d === '0' && !S.wczoraj) ? ' on' : '');
+  }
+  $('btnWlasny').innerHTML = S.wlasny ? '📅 ' + dataLadna(S.wlasny) : '📅 Inny dzień';
+  $('wDataWl').style.display = S.wlasny ? 'block' : 'none';
+  if (!S.wlasny) $('wDataWl').value = '';
+};
+var dzienStary = dzien;
+dzien = function (btn) { S.wlasny = ''; dzienStary(btn); ustawDzienUI(); };
+var otworzWpisStary = otworzWpis;
+otworzWpis = function (n, typ, trasa) { S.wlasny = ''; otworzWpisStary(n, typ, trasa); ustawDzienUI(); };
 
 /* ---------- Dopisywanie przez magazyn: towar bez zamowienia / cala dostawa spoza listy (wersja 6.2) ----------
    Magazynier dopisuje to, co faktycznie przyjechalo. Pozycje czekaja na zatwierdzenie kierownika. */
