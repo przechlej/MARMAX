@@ -336,27 +336,113 @@ function sbApi(f, a) {
 
 // PDF-y sklada telefon (HTML w nowym oknie + drukuj / zapisz jako PDF / udostepnij)
 var PDF_FUNKCJE = { raportZamowienPDF: 1, raportCennikPDF: 1, generujRaportPDF: 1 };
-function pdfOkno(w, html, nazwa) {
+/* PDF w aplikacji (bez nowego okna – na iPhonie z okna nie dalo sie wrocic):
+   podglad na calym ekranie + "Zapisz / udostepnij PDF" (prawdziwy plik .pdf przez menu udostepniania) + Drukuj + Zamknij. */
+var PDFV = { plik: null, nazwa: '', html: '' };
+function pdfSkrypt(src) {
+  return new Promise(function (ok, zle) {
+    if (document.querySelector('script[data-src="' + src + '"]')) { ok(); return; }
+    var s = document.createElement('script'); s.src = src; s.setAttribute('data-src', src);
+    s.onload = function () { ok(); }; s.onerror = function () { s.remove(); zle(new Error('Brak internetu – nie mogę przygotować pliku PDF.')); };
+    document.head.appendChild(s);
+  });
+}
+function pdfStrona(html, tytul) {
+  return html.replace('<head>', '<head><title>' + tytul + '</title><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<style>@page{size:A4;margin:12mm}body{margin:0 auto;max-width:800px;background:#fff}</style>');
+}
+function pdfPokaz(html, nazwa) {
   var tytul = String(nazwa || 'MARMAX').replace(/\.pdf$/i, '');
-  var strona = html.replace('<head>', '<head><title>' + tytul + '</title><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<style>@page{size:A4;margin:12mm}@media print{.nieDrukuj{display:none}}body{margin:0 auto;max-width:800px}</style>');
-  strona = strona.replace('<body', '<body onload="setTimeout(function(){window.print()},500)"');
-  strona = strona.replace(/(<body[^>]*>)/, '$1<div class="nieDrukuj" style="font-family:sans-serif;background:#fef3c7;padding:10px;margin-bottom:10px;border-radius:8px">' +
-    'Aby zapisać PDF: <b>Drukuj → Zapisz jako PDF</b> (albo Udostępnij). <button onclick="window.print()">Drukuj / PDF</button></div>');
-  if (w && !w.closed) { w.document.open(); w.document.write(strona); w.document.close(); return; }
-  var a = document.createElement('a'); // gdy przegladarka zablokowala okno
-  a.href = URL.createObjectURL(new Blob([strona], { type: 'text/html' })); a.target = '_blank';
-  document.body.appendChild(a); a.click(); a.remove();
+  PDFV.plik = null; PDFV.nazwa = tytul; PDFV.html = pdfStrona(html, tytul);
+  var n = document.getElementById('pdfNak');
+  if (!n) {
+    n = document.createElement('div'); n.id = 'pdfNak';
+    n.innerHTML = '<style>#pdfNak{position:fixed;inset:0;z-index:600;background:#0b1220;display:flex;flex-direction:column}' +
+      '#pdfNak .pasek{display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:#151d2e;border-bottom:1px solid #2a3550}' +
+      '#pdfNak .pasek button{font:700 .9rem -apple-system,Arial,sans-serif;color:#e2e8f0;background:#0f172a;border:1px solid #2a3550;border-radius:12px;padding:11px 10px}' +
+      '#pdfNak .pasek .gl{flex:1;background:#10b981;border-color:#10b981;color:#04150f}#pdfNak .pasek .gl:disabled{background:#334155;border-color:#334155;color:#cbd5e1}' +
+      '#pdfNak iframe{flex:1;width:100%;border:0;background:#fff}#pdfNak .inf{color:#94a3b8;font:.8rem -apple-system,Arial,sans-serif;padding:4px 10px 6px;background:#151d2e}</style>' +
+      '<div class="pasek"><button onclick="pdfZamknij()">✖ Zamknij</button><button class="gl" id="pdfUdost" onclick="pdfUdostepnij()" disabled>Przygotowuję PDF…</button>' +
+      '<button onclick="pdfDrukuj()">🖨</button></div><div class="inf" id="pdfInf"></div><iframe id="pdfRamka"></iframe>';
+    document.body.appendChild(n);
+  }
+  n.style.display = 'flex';
+  document.getElementById('pdfRamka').srcdoc = PDFV.html;
+  document.getElementById('pdfInf').textContent = tytul;
+  var b = document.getElementById('pdfUdost'); b.disabled = true; b.textContent = 'Przygotowuję PDF…';
+  pdfPlik(PDFV.html, tytul).then(function (f) {
+    if (PDFV.nazwa !== tytul) return;
+    PDFV.plik = f; b.disabled = false; b.textContent = '📤 Zapisz / udostępnij PDF';
+  }).catch(function (e) {
+    b.disabled = false; b.textContent = '🖨 Zapisz przez Drukuj'; PDFV.plik = null;
+    document.getElementById('pdfInf').textContent = (e && e.message) || 'Nie udało się przygotować pliku – użyj Drukuj → Zapisz jako PDF.';
+  });
+}
+function pdfZamknij() { var n = document.getElementById('pdfNak'); if (n) n.style.display = 'none'; PDFV.nazwa = ''; }
+function pdfDrukuj() { try { document.getElementById('pdfRamka').contentWindow.print(); } catch (e) { window.print(); } }
+function pdfUdostepnij() {
+  var f = PDFV.plik;
+  if (!f) { pdfDrukuj(); return; }
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: PDFV.nazwa }).catch(function () {});
+    return;
+  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+// prawdziwy plik PDF: strona A4 (794 px szerokosci) cieta miedzy wierszami tabel, kazda strona osobno (iPhone ma limit wielkosci obrazka)
+function pdfPlik(html, tytul) {
+  return Promise.all([pdfSkrypt('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+                      pdfSkrypt('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).then(function () {
+    return new Promise(function (ok, zle) {
+      var fr = document.createElement('iframe');
+      fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden';
+      fr.onload = function () {
+        setTimeout(function () {
+          var doc = fr.contentDocument, body = doc.body, W = 794, H = Math.round(794 * 277 / 190);
+          body.style.maxWidth = 'none'; body.style.padding = '0 24px'; body.style.boxSizing = 'border-box';
+          var wys = Math.max(body.scrollHeight, doc.documentElement.scrollHeight), granice = [];
+          [].forEach.call(doc.querySelectorAll('tr, h1, h2, h3, h4, p, li, .sekcja, body > div, table'), function (el) {
+            var r = el.getBoundingClientRect(); granice.push(Math.round(r.bottom + (doc.defaultView.scrollY || 0)));
+          });
+          granice.sort(function (a, b) { return a - b; });
+          var ciecia = [], od = 0;
+          while (od < wys - 2) {
+            var max = od + H, c = 0;
+            for (var i = 0; i < granice.length; i++) if (granice[i] > od + H * 0.5 && granice[i] <= max) c = granice[i];
+            if (!c) c = Math.min(max, wys);
+            ciecia.push([od, c]); od = c;
+          }
+          var pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' }), k = 0;
+          (function nastepna() {
+            if (k >= ciecia.length) {
+              var blob = pdf.output('blob');
+              fr.remove();
+              ok(new File([blob], tytul.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', { type: 'application/pdf' }));
+              return;
+            }
+            var c = ciecia[k];
+            window.html2canvas(body, { x: 0, y: c[0], width: W, height: c[1] - c[0], windowWidth: W, windowHeight: wys, scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false })
+              .then(function (cv) {
+                if (k > 0) pdf.addPage();
+                pdf.addImage(cv.toDataURL('image/jpeg', 0.8), 'JPEG', 10, 10, 190, (c[1] - c[0]) * 190 / W);
+                k++; nastepna();
+              }).catch(function (e) { fr.remove(); zle(e); });
+          })();
+        }, 300);
+      };
+      document.body.appendChild(fr);
+      fr.srcdoc = html;
+    });
+  });
 }
 
 function gsWywolaj(nazwa, args, ok, blad) {
   if (PDF_FUNKCJE[nazwa]) {
-    var w = null;
-    try { w = window.open('', '_blank'); if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">Przygotowuję PDF…</p>'); } catch (e) {}
     pdfZbuduj(nazwa, args[0] || {}).then(function (r) {
-      pdfOkno(w, r.html, r.nazwa);
+      pdfPokaz(r.html, r.nazwa);
       if (ok) ok({ druk: true, nazwa: r.nazwa });
-    }).catch(function (e) { try { if (w) w.close(); } catch (x) {} if (blad) blad(e); });
+    }).catch(function (e) { if (blad) blad(e); });
     return;
   }
   sbApi(nazwa, args).then(function (r) { if (ok) ok(r); }).catch(function (e) { if (blad) blad(e); });
@@ -681,7 +767,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.4';
+var WERSJA = '6.5';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
@@ -1212,7 +1298,7 @@ function pobierzPdf() {
   var b = $('btnPdf'); b.disabled = true; b.textContent = 'Tworzę…';
   srv(function (res) {
     odblokuj();
-    if (res && res.druk) { zamknij('mPdf'); toast('📄 Otwarto raport – zapisz albo udostępnij z okna drukowania.', true); return; }
+    if (res && res.druk) { zamknij('mPdf'); toast('📄 Raport gotowy – u góry „Zapisz / udostępnij”.', true); return; }
     if (!res || !res.base64) { toast('Nie udało się utworzyć raportu.', false); return; }
     var bin = atob(res.base64), arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -1967,7 +2053,7 @@ function zamPdf(dost) {
     .withFailureHandler(function (e) { toast('Nie udało się utworzyć PDF: ' + (e && e.message ? e.message : e), false); zamRender(); })
     .withSuccessHandler(function (res) {
       zamRender();
-      if (res && res.druk) { toast('📄 Otwarto PDF – zapisz albo udostępnij z okna drukowania.', true); return; }
+      if (res && res.druk) { toast('📄 PDF gotowy – u góry „Zapisz / udostępnij”.', true); return; }
       if (!res || !res.base64) { toast('Nie udało się utworzyć PDF.', false); return; }
       var bin = atob(res.base64), arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -2490,7 +2576,7 @@ function cenPdf() {
     .withFailureHandler(function (e) { b.disabled = false; b.textContent = '📄 PDF ' + m + '%'; toast('Nie udało się utworzyć PDF: ' + (e && e.message ? e.message : e), false); })
     .withSuccessHandler(function (res) {
       b.disabled = false; b.textContent = '📄 PDF ' + C.marza + '%';
-      if (res && res.druk) { toast('📄 Otwarto PDF – zapisz albo udostępnij z okna drukowania.', true); return; }
+      if (res && res.druk) { toast('📄 PDF gotowy – u góry „Zapisz / udostępnij”.', true); return; }
       if (!res || !res.base64) { toast('Nie udało się utworzyć PDF.', false); return; }
       var bin = atob(res.base64), arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
