@@ -363,7 +363,7 @@ function pdfPokaz(html, nazwa) {
       '#pdfNak .pasek .gl{flex:1;background:#10b981;border-color:#10b981;color:#04150f}#pdfNak .pasek .gl:disabled{background:#334155;border-color:#334155;color:#cbd5e1}' +
       '#pdfNak iframe{flex:1;width:100%;border:0;background:#fff}#pdfNak .inf{color:#94a3b8;font:.8rem -apple-system,Arial,sans-serif;padding:4px 10px 6px;background:#151d2e}</style>' +
       '<div class="pasek"><button onclick="pdfZamknij()">✖ Zamknij</button><button class="gl" id="pdfUdost" onclick="pdfUdostepnij()" disabled>Przygotowuję PDF…</button>' +
-      '<button onclick="pdfDrukuj()">🖨</button></div><div class="inf" id="pdfInf"></div><iframe id="pdfRamka"></iframe>';
+      '<button id="pdfShare" onclick="pdfUdostepnij(true)" style="display:none">📤</button><button onclick="pdfDrukuj()">🖨</button></div><div class="inf" id="pdfInf"></div><iframe id="pdfRamka"></iframe>';
     document.body.appendChild(n);
   }
   n.style.display = 'flex';
@@ -372,7 +372,8 @@ function pdfPokaz(html, nazwa) {
   var b = document.getElementById('pdfUdost'); b.disabled = true; b.textContent = 'Przygotowuję PDF…';
   pdfPlik(PDFV.html, tytul).then(function (f) {
     if (PDFV.nazwa !== tytul) return;
-    PDFV.plik = f; b.disabled = false; b.textContent = '📤 Zapisz / udostępnij PDF';
+    PDFV.plik = f; b.disabled = false; b.textContent = PDF_ANDROID ? '⬇️ Zapisz PDF' : '📤 Zapisz / udostępnij PDF';
+    var sh = document.getElementById('pdfShare'); if (sh) sh.style.display = (PDF_ANDROID && navigator.canShare) ? '' : 'none';
   }).catch(function (e) {
     b.disabled = false; b.textContent = '🖨 Zapisz przez Drukuj'; PDFV.plik = null;
     document.getElementById('pdfInf').textContent = (e && e.message) || 'Nie udało się przygotować pliku – użyj Drukuj → Zapisz jako PDF.';
@@ -380,15 +381,21 @@ function pdfPokaz(html, nazwa) {
 }
 function pdfZamknij() { var n = document.getElementById('pdfNak'); if (n) n.style.display = 'none'; PDFV.nazwa = ''; }
 function pdfDrukuj() { try { document.getElementById('pdfRamka').contentWindow.print(); } catch (e) { window.print(); } }
-function pdfUdostepnij() {
+var PDF_ANDROID = /Android/i.test(navigator.userAgent);
+function pdfPobierz(f) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  var i = document.getElementById('pdfInf'); if (i) i.textContent = '✅ Zapisano: ' + f.name + ' (folder Pobrane / Download)';
+}
+function pdfUdostepnij(tylkoShare) {
   var f = PDFV.plik;
   if (!f) { pdfDrukuj(); return; }
+  if (PDF_ANDROID && !tylkoShare) { pdfPobierz(f); return; }
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    navigator.share({ files: [f], title: PDFV.nazwa }).catch(function () {});
+    navigator.share({ files: [f], title: PDFV.nazwa }).catch(function (e) { if (!e || e.name !== 'AbortError') pdfPobierz(f); });
     return;
   }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
-  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  pdfPobierz(f);
 }
 // prawdziwy plik PDF: strona A4 (794 px szerokosci) cieta miedzy wierszami tabel, kazda strona osobno (iPhone ma limit wielkosci obrazka)
 function pdfPlik(html, tytul) {
@@ -767,7 +774,7 @@ function pdfZbuduj(nazwa, d) {
 
 </script>
 <script>
-var WERSJA = '6.6';
+var WERSJA = '6.7';
 var S = { user: '', pin: '', wczoraj: false, dzien: '', trasaWybrana: null, kat: 'Dostawca', widok: 'lista', powrot: 'lista', powrotH: 'salda', podmiot: '', typ: 'Dostawca', opak: 'Pojemniki E2', przyj: true, zajety: false };
 var D = { dzis: '', magazynierzy: [], dostawcy: [], kierowcy: [], salda: [], dzisiaj: [] };
 var H = [], E = null, toastT = null, SG = [], OKRES = '', PINOS = '', USUN_POTW = false, POCZ_ZNAK = 1;
