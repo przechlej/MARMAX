@@ -201,16 +201,16 @@ function odpFoto(inp) {
       .catch(function () { toast('Nie udało się wczytać zdjęcia.', false); });
   });
 }
-// zdjęcie z telefonu zmniejszone do 1280 px (JPEG) – mało danych, czytelna etykieta
+// zdjęcie z telefonu zmniejszone do 1024 px (JPEG ~100 KB) – mało danych, etykieta czytelna po powiększeniu
 function odpZmniejsz(f) {
   return new Promise(function (ok, zle) {
     var u = URL.createObjectURL(f), img = new Image();
     img.onload = function () {
-      var k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      var k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
       var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(u);
-      var d = c.toDataURL('image/jpeg', 0.62);
+      var d = c.toDataURL('image/jpeg', 0.55);
       if (d.indexOf('data:image/jpeg') !== 0) { zle(new Error('jpeg')); return; }
       ok(d);
     };

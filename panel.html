@@ -69,6 +69,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 </div>
 <div id="dopBan"></div>
 <div id="tresc"><div class="mut">Pobieranie…</div></div>
+<div id="bazaInfo" style="margin:18px 2px 30px;font-size:.8rem;color:#94a3b8"></div>
 
 <div class="modal" id="modal"><div class="mc" id="mc"></div></div>
 <div class="toast" id="toast"></div>
@@ -340,6 +341,22 @@ function dopDecyzja(id, ok) {
   zmien('zatwierdzDopisane', { id: id, ok: ok }, function (j) { toast(j.info || 'Zapisano.'); dopLaduj(); });
 }
 menuPokaz(true);
+/* ================= MROŹNIA + MIEJSCE W BAZIE ================= */
+function bazaLaduj() {
+  api('panelBaza').then(function (j) {
+    if (!j || j.status !== 'OK') return;
+    var mb = function (b) { return (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ','); };
+    var pr = Math.min(100, Math.round(j.baza * 100 / j.limit)), kol = pr < 60 ? '#10b981' : pr < 85 ? '#f59e0b' : '#ef4444';
+    $('bazaInfo').innerHTML = '💾 Baza: <b style="color:#e2e8f0">' + mb(j.baza) + ' MB</b> z 500 MB (' + pr + '%)' +
+      '<div style="height:8px;background:#1e293b;border-radius:6px;margin:6px 0;overflow:hidden"><div style="height:100%;width:' + Math.max(pr, 1) + '%;background:' + kol + '"></div></div>' +
+      'W tym zdjęcia z mroźni: ' + mb(j.zdjecia) + ' MB (' + j.zdjecIle + ' szt.). Zdjęcia zamkniętych spraw kasują się same po 90 dniach.';
+    var b = $('odpBan');
+    if (!b) { b = document.createElement('div'); b.id = 'odpBan'; $('dopBan').parentNode.insertBefore(b, $('dopBan').nextSibling); }
+    b.innerHTML = j.odpCzeka ? '<button class="szer" style="margin:0 0 12px;border-color:#f59e0b;background:rgba(245,158,11,.15);font-weight:800" onclick="location.href=\'./magazyn.html\'">🧊 Mroźnia: ' +
+      j.odpCzeka + ' zgłosz. czeka na zatwierdzenie</button>' : '';
+  }).catch(function () {});
+}
+bazaLaduj();
 dopLaduj();
 zakladka('konta');
 </script>
