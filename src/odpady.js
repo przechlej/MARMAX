@@ -74,7 +74,7 @@ var OD = { lista: [], czeka: 0, filtr: '', zdj: [], foto: {}, wczytano: false, z
   var w = document.createElement('div');
   w.className = 'modal'; w.id = 'mOdpWedz';
   w.innerHTML = '<div class="mc"><h3>🔥 Do wędzenia</h3><div class="muted" id="oWedzOpis"></div>' +
-    '<div class="lbl">Ile idzie do wędzenia?</div><div class="g2"><input type="text" inputmode="decimal" id="oWedzIl" autocomplete="off"><div class="muted" id="oWedzJedn" style="align-self:center"></div></div>' +
+    '<div class="lbl">Ile dajesz do wędzenia? (np. kg)</div><div class="g2"><input type="text" inputmode="decimal" id="oWedzIl" autocomplete="off"><div class="muted" id="oWedzJedn" style="align-self:center"></div></div>' +
     '<div class="legend">Jeśli wpiszesz mniej, reszta zostanie w mroźni jako osobna pozycja.</div>' +
     '<div class="lbl">Uwagi (opcjonalnie)</div><input type="text" id="oWedzUw" autocomplete="off" placeholder="np. na kiełbasę wędzoną">' +
     '<button class="submit" style="background:#ea580c;border-color:#ea580c" onclick="odpWedzZapisz()">🔥 DO WĘDZENIA</button>' +
@@ -173,6 +173,7 @@ function odpKarta(x) {
   var akc = '';
   if (p && x.status === 'CZEKA') akc = '<button class="ok" onclick="odpZmien(' + x.id + ',\'ZATW\',this)">✅ Zatwierdź – do mroźni</button><button class="no" onclick="odpOdrzuc(' + x.id + ')">✖ Odrzuć</button><button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Do wędzenia</button>';
   else if (p && x.status === 'ZATW') akc = '<button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Do wędzenia</button><button onclick="odpZmien(' + x.id + ',\'UTYL\',this)">♻️ Do utylizacji</button><button class="no" onclick="odpOdrzuc(' + x.id + ')">✖ Odrzuć</button>';
+  else if (!p && x.status === 'ZATW') akc = '<button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Daję do wędzenia</button>';
   else if (p && (x.status === 'ODRZ' || x.status === 'UTYL' || x.status === 'WEDZ')) akc = '<button onclick="odpZmien(' + x.id + ',\'COFNIJ\',this)">↩ Cofnij decyzję</button>';
   if ((ja && x.status === 'CZEKA') || p) akc += '<button class="no" onclick="odpUsun(' + x.id + ',this)">🗑 Usuń</button>';
   if (akc) h += '<div class="oAkc">' + akc + '</div>';
