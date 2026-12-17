@@ -2,7 +2,7 @@
  * Magazynier zgłasza towar do mroźni (przeterminowany / uszkodzony) ze zdjęciami towaru i etykiety.
  * Kierownik (Piotr, Marcin, biuro) zatwierdza albo odrzuca, a potem oznacza odbiór do utylizacji.
  */
-var OD = { lista: [], czeka: 0, filtr: '', zdj: [], foto: {}, wczytano: false, zajety: false, odrzId: 0, wedzId: 0 };
+var OD = { lista: [], czeka: 0, filtr: '', zdj: [], foto: {}, wczytano: false, zajety: false, odrzId: 0, wedzId: 0, cel: 'WEDZ' };
 (function () {
   var st = document.createElement('style');
   st.textContent =
@@ -73,11 +73,11 @@ var OD = { lista: [], czeka: 0, filtr: '', zdj: [], foto: {}, wczytano: false, z
 
   var w = document.createElement('div');
   w.className = 'modal'; w.id = 'mOdpWedz';
-  w.innerHTML = '<div class="mc"><h3>🔥 Do wędzenia</h3><div class="muted" id="oWedzOpis"></div>' +
-    '<div class="lbl">Ile dajesz do wędzenia? (np. kg)</div><div class="g2"><input type="text" inputmode="decimal" id="oWedzIl" autocomplete="off"><div class="muted" id="oWedzJedn" style="align-self:center"></div></div>' +
+  w.innerHTML = '<div class="mc"><h3 id="oWedzTyt">🔥 Do wędzenia</h3><div class="muted" id="oWedzOpis"></div>' +
+    '<div class="lbl" id="oWedzLbl">Ile dajesz?</div><div class="g2"><input type="text" inputmode="decimal" id="oWedzIl" autocomplete="off"><div class="muted" id="oWedzJedn" style="align-self:center"></div></div>' +
     '<div class="legend">Jeśli wpiszesz mniej, reszta zostanie w mroźni jako osobna pozycja.</div>' +
-    '<div class="lbl">Uwagi (opcjonalnie)</div><input type="text" id="oWedzUw" autocomplete="off" placeholder="np. na kiełbasę wędzoną">' +
-    '<button class="submit" style="background:#ea580c;border-color:#ea580c" onclick="odpWedzZapisz()">🔥 DO WĘDZENIA</button>' +
+    '<div class="lbl">Uwagi (opcjonalnie)</div><input type="text" id="oWedzUw" autocomplete="off" placeholder="np. na kiełbasę / odbiór firmy">' +
+    '<button class="submit" id="oWedzBtn" onclick="odpWedzZapisz()">ZAPISZ</button>' +
     '<button class="wide" onclick="zamknij(\'mOdpWedz\')">✖ Anuluj</button></div>';
   document.body.appendChild(w);
 
@@ -129,7 +129,7 @@ function odpLaduj() {
   });
 }
 
-var OD_ST = { CZEKA: '⏳ Czeka na zatwierdzenie', ZATW: '🧊 W mroźni (zatwierdzone)', ODRZ: '✖ Odrzucone', UTYL: '♻️ Odebrane do utylizacji', WEDZ: '🔥 Do wędzenia' };
+var OD_ST = { CZEKA: '⏳ Czeka na zatwierdzenie', ZATW: '🧊 W mroźni (zatwierdzone)', ODRZ: '✖ Odrzucone', UTYL: '♻️ Do utylizacji', WEDZ: '🔥 Do wędzenia' };
 function odpLiczba(n) { return String(Math.round(Number(n) * 1000) / 1000).replace('.', ','); }
 function odpData(d) { return d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : ''; }
 function odpRender() {
@@ -146,7 +146,7 @@ function odpRender() {
     var kg = {}; l.forEach(function (x) { kg[x.jedn] = (kg[x.jedn] || 0) + Number(x.ilosc); });
     if (OD.filtr === 'WEDZ') sum = '<div class="oSum" style="background:#7c2d12;color:#ffedd5">Do wędzenia (ostatnie 90 dni): <b>' + Object.keys(kg).map(function (j) { return odpLiczba(kg[j]) + ' ' + j; }).join(' + ') + '</b> (' + l.length + ' poz.)</div>';
     else sum = '<div class="oSum">W mroźni: <b>' + Object.keys(kg).map(function (j) { return odpLiczba(kg[j]) + ' ' + j; }).join(' + ') + '</b> (' + l.length + ' poz.)' +
-      (pelne() ? '<button onclick="odpUtylWszystkie(this)">♻️ Firma odebrała wszystko z mroźni</button>' : '') + '</div>';
+      '<button onclick="odpUtylWszystkie(this)">♻️ Wszystko z mroźni do utylizacji</button>' + '</div>';
   }
   $('oSum').innerHTML = sum;
   if (!l.length) { $('oLista').innerHTML = '<div class="empty">' + (OD.filtr === 'CZEKA' ? 'Nic nie czeka na zatwierdzenie.' : 'Brak zgłoszeń.') + '</div>'; return; }
@@ -165,15 +165,15 @@ function odpKarta(x) {
     (x.decKto ? '<br>' + (x.status === 'ODRZ' ? 'Odrzucił' : 'Zatwierdził') + ': <b>' + esc(x.decKto) + '</b>, ' + esc(x.decKiedy) + (x.decUwagi ? ' – ' + esc(x.decUwagi) : '') : '') +
     (x.wedzKto ? '<br>Do wędzenia: <b>' + esc(x.wedzKto) + '</b>, ' + esc(x.wedzKiedy) : '') +
     (x.zId ? '<br><i>Reszta z pozycji, z której część poszła do wędzenia</i>' : '') +
-    (x.utylKto ? '<br>Odbiór do utylizacji: ' + esc(x.utylKto) + ', ' + esc(x.utylKiedy) : '') + '</div>' +
+    (x.utylKto ? '<br>Do utylizacji: ' + esc(x.utylKto) + ', ' + esc(x.utylKiedy) : '') + '</div>' +
     '<span class="oSt ' + x.status + '">' + OD_ST[x.status] + '</span>';
   h += '<div class="oFot">' + (x.foto.length ? x.foto.map(function (id) {
     return OD.foto[id] ? '<img src="' + OD.foto[id] + '" onclick="odpDuze(' + id + ')">' : '<span data-f="' + id + '" onclick="odpDuze(' + id + ')">📷 …</span>';
   }).join('') : '<span>bez zdjęć</span>') + '</div>';
   var akc = '';
-  if (p && x.status === 'CZEKA') akc = '<button class="ok" onclick="odpZmien(' + x.id + ',\'ZATW\',this)">✅ Zatwierdź – do mroźni</button><button class="no" onclick="odpOdrzuc(' + x.id + ')">✖ Odrzuć</button><button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Do wędzenia</button>';
-  else if (p && x.status === 'ZATW') akc = '<button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Do wędzenia</button><button onclick="odpZmien(' + x.id + ',\'UTYL\',this)">♻️ Do utylizacji</button><button class="no" onclick="odpOdrzuc(' + x.id + ')">✖ Odrzuć</button>';
-  else if (!p && x.status === 'ZATW') akc = '<button class="wd" onclick="odpWedz(' + x.id + ')">🔥 Daję do wędzenia</button>';
+  if (p && x.status === 'CZEKA') akc = '<button class="ok" onclick="odpZmien(' + x.id + ',\'ZATW\',this)">✅ Zatwierdź – do mroźni</button><button class="no" onclick="odpOdrzuc(' + x.id + ')">✖ Odrzuć</button>';
+  else if (x.status === 'ZATW') akc = '<button class="wd" onclick="odpCel(' + x.id + ',\'WEDZ\')">🔥 Do wędzenia</button><button onclick="odpCel(' + x.id + ',\'UTYL\')">♻️ Do utylizacji</button>' +
+    (p ? '<button onclick="odpZmien(' + x.id + ',\'COFNIJ\',this)">↩ Cofnij</button>' : '');
   else if (p && (x.status === 'ODRZ' || x.status === 'UTYL' || x.status === 'WEDZ')) akc = '<button onclick="odpZmien(' + x.id + ',\'COFNIJ\',this)">↩ Cofnij decyzję</button>';
   if ((ja && x.status === 'CZEKA') || p) akc += '<button class="no" onclick="odpUsun(' + x.id + ',this)">🗑 Usuń</button>';
   if (akc) h += '<div class="oAkc">' + akc + '</div>';
@@ -270,10 +270,15 @@ function odpOdrzucZapisz() {
   if (!u) { toast('Wpisz, dlaczego odrzucasz.', false); return; }
   zamknij('mOdpOdrz'); odpZmien(OD.odrzId, 'ODRZ', null, u);
 }
-function odpWedz(id) {
+function odpCel(id, cel) {
   var x = OD.lista.filter(function (y) { return y.id === id; })[0];
   if (!x) return;
-  OD.wedzId = id;
+  OD.wedzId = id; OD.cel = cel;
+  var w = cel === 'WEDZ';
+  $('oWedzTyt').textContent = w ? '🔥 Do wędzenia' : '♻️ Do utylizacji';
+  $('oWedzLbl').textContent = w ? 'Ile dajesz do wędzenia?' : 'Ile idzie do utylizacji?';
+  var b = $('oWedzBtn'); b.textContent = w ? '🔥 DO WĘDZENIA' : '♻️ DO UTYLIZACJI';
+  b.style.background = b.style.borderColor = w ? '#ea580c' : '#15803d';
   $('oWedzOpis').textContent = x.towar + ' – w mroźni ' + odpLiczba(x.ilosc) + ' ' + x.jedn;
   $('oWedzIl').value = odpLiczba(x.ilosc); $('oWedzJedn').textContent = x.jedn; $('oWedzUw').value = '';
   pokaz('mOdpWedz');
@@ -283,7 +288,7 @@ function odpWedzZapisz() {
   var il = $('oWedzIl').value.trim();
   if (!il) { toast('Wpisz ilość.', false); return; }
   OD.zajety = true;
-  odpApi('wedzOdpad', { id: OD.wedzId, ilosc: il, uwagi: $('oWedzUw').value }).then(function (j) {
+  odpApi('wedzOdpad', { id: OD.wedzId, cel: OD.cel, ilosc: il, uwagi: $('oWedzUw').value }).then(function (j) {
     OD.zajety = false; zamknij('mOdpWedz'); odpUstaw(j); toast('✅ ' + (j.message || 'Zapisano.'), true);
     if (OD.filtr === 'CZEKA' && !OD.czeka) { OD.filtr = 'WSZ'; odpRender(); }
   }).catch(function (e) { OD.zajety = false; toast(e.message, false); });
@@ -298,7 +303,7 @@ function odpUsun(id, btn) {
 }
 function odpUtylWszystkie(btn) {
   if (btn.getAttribute('data-p') !== '1') {
-    btn.setAttribute('data-p', '1'); btn.textContent = 'Na pewno wszystko odebrane? Dotknij jeszcze raz';
+    btn.setAttribute('data-p', '1'); btn.textContent = 'Na pewno CAŁA mroźnia do utylizacji? Dotknij jeszcze raz';
     return;
   }
   if (OD.zajety) return;
